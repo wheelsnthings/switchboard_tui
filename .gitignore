@@ -1,0 +1,18 @@
+logs/
+
+# Local runtime state
+data/app-state.json
+data/custom-directories.json
+data/global-settings.json
+data/project-index.json
+data/platformio-core/
+
+# Build and tool output
+**/.pio/
+**/.project/
+**/output/
+**/__pycache__/
+**/*.pyc
+
+# Nested repositories
+**/.git/

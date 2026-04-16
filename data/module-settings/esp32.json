@@ -1,0 +1,7 @@
+{
+    "defaultBoard":  "upesy_wroom",
+    "platformIoExePath":  "",
+    "defaultBaud":  115200,
+    "defaultEnvironment":  "",
+    "defaultPort":  "COM3"
+}

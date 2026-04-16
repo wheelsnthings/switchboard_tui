@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Switchboard QA Demo</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Example Web App</p>
+        <h1>Switchboard QA Demo</h1>
+        <p class="hero-text">
+          A self-contained dashboard for testing search, filtering, form submission,
+          state updates, and local persistence without any external dependencies.
+        </p>
+      </div>
+      <div class="hero-panel">
+        <p class="panel-label">Workspace Health</p>
+        <div class="score-row">
+          <strong id="uptime-score">99.4%</strong>
+          <span>simulated</span>
+        </div>
+        <p class="panel-note">State is stored in your browser via localStorage.</p>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="main-column">
+        <div class="card stats-card">
+          <div class="section-heading">
+            <h2>Overview</h2>
+            <button id="reset-demo" class="ghost-button" type="button">Reset Demo Data</button>
+          </div>
+          <div class="stats-grid" id="stats-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-heading">
+            <h2>Queue</h2>
+            <p class="section-note">Filter the request list and inspect live updates.</p>
+          </div>
+          <div class="controls">
+            <label class="search-field">
+              <span class="label-text">Search</span>
+              <input id="search-input" type="search" placeholder="Search title, owner, tag">
+            </label>
+            <label>
+              <span class="label-text">Status</span>
+              <select id="status-filter">
+                <option value="all">All statuses</option>
+                <option value="Open">Open</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Blocked">Blocked</option>
+                <option value="Ready">Ready</option>
+              </select>
+            </label>
+            <label>
+              <span class="label-text">Priority</span>
+              <select id="priority-filter">
+                <option value="all">All priorities</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </label>
+          </div>
+          <div id="request-list" class="request-list" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <aside class="side-column">
+        <section class="card">
+          <div class="section-heading">
+            <h2>Create Request</h2>
+            <p class="section-note">Useful for testing form handling and list updates.</p>
+          </div>
+          <form id="request-form" class="request-form">
+            <label>
+              <span class="label-text">Title</span>
+              <input name="title" type="text" maxlength="80" required>
+            </label>
+            <label>
+              <span class="label-text">Owner</span>
+              <input name="owner" type="text" maxlength="40" required>
+            </label>
+            <label>
+              <span class="label-text">Status</span>
+              <select name="status">
+                <option>Open</option>
+                <option>In Progress</option>
+                <option>Blocked</option>
+                <option>Ready</option>
+              </select>
+            </label>
+            <label>
+              <span class="label-text">Priority</span>
+              <select name="priority">
+                <option>High</option>
+                <option selected>Medium</option>
+                <option>Low</option>
+              </select>
+            </label>
+            <label>
+              <span class="label-text">Tags</span>
+              <input name="tags" type="text" placeholder="auth, mobile, billing">
+            </label>
+            <label>
+              <span class="label-text">Summary</span>
+              <textarea name="summary" rows="4" maxlength="220" required></textarea>
+            </label>
+            <button class="primary-button" type="submit">Add Request</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="section-heading">
+            <h2>Activity</h2>
+            <p class="section-note">Recent UI actions are recorded here.</p>
+          </div>
+          <ul id="activity-log" class="activity-log"></ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <template id="request-item-template">
+    <article class="request-item">
+      <div class="request-topline">
+        <div>
+          <p class="request-title"></p>
+          <p class="request-summary"></p>
+        </div>
+        <span class="priority-pill"></span>
+      </div>
+      <div class="meta-row">
+        <span class="status-pill"></span>
+        <span class="owner-label"></span>
+        <span class="tag-list"></span>
+      </div>
+      <div class="action-row">
+        <button class="ghost-button cycle-status" type="button">Advance Status</button>
+        <button class="ghost-button remove-request" type="button">Remove</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>
