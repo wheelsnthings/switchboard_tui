@@ -65,6 +65,10 @@ The project used to live in a different workspace/folder name before being renam
 
 That matters because portability is a real requirement.
 
+Historical note:
+- some absolute paths in this handoff are from an older workspace location and should be treated as reference only
+- use the current repo root and shared filesystem helpers instead of assuming those older paths are still valid
+
 ## Portability Requirement
 
 This project will move:
