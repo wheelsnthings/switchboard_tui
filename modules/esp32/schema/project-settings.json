@@ -1,4 +1,5 @@
 {
+  "mode": "basic",
   "board": "",
   "baud": 115200,
   "port": "",

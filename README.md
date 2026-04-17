@@ -9,7 +9,7 @@ It is the active project in this workspace. Older platform iterations, examples,
 - modular host TUI shell
 - shared core for rendering, navigation, actions, filesystem browsing, windows, and terminal launch
 - module system for project-type-specific workflows
-- starter modules for `esp32`, `webapp`, and `python`
+- starter modules for `esp32`, `webapp`, `general`, and `python`
 - project creation from module blueprints
 - reusable directory browser and file operations
 

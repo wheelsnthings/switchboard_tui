@@ -1,0 +1,40 @@
+function Invoke-GeneralCreateProject {
+    param($Context)
+
+    . (Join-Path (Get-ModuleInfo -ModuleId 'general').ActionsRoot 'settings-helpers.ps1')
+
+    $projectPath = $Context.ProjectPath
+    $projectName = $Context.ProjectName
+    $createdDate = Get-Date -Format 'yyyy-MM-dd'
+
+    $filesWithPlaceholders = @(
+        'context.md'
+        'README.md'
+    )
+
+    foreach ($relativePath in $filesWithPlaceholders) {
+        $targetPath = Join-Path $projectPath $relativePath
+        if (-not (Test-Path -LiteralPath $targetPath -PathType Leaf)) {
+            continue
+        }
+
+        $content = Get-Content -LiteralPath $targetPath -Raw
+        $content = $content -replace '\{\{PROJECT_NAME\}\}', $projectName
+        $content = $content -replace '\{\{CREATED_DATE\}\}', $createdDate
+        Write-TextFile -Path $targetPath -Value $content
+    }
+
+    $agentsOrchestratorPath = Join-Path $projectPath 'agents-orchestrator.md'
+    if (Test-Path -LiteralPath $agentsOrchestratorPath -PathType Leaf) {
+        Remove-Item -LiteralPath $agentsOrchestratorPath -Force
+    }
+
+    $orchestratorPath = Join-Path $projectPath 'orchestrator'
+    if (Test-Path -LiteralPath $orchestratorPath -PathType Container) {
+        Remove-Item -LiteralPath $orchestratorPath -Recurse -Force
+    }
+
+    $projectSettings = Get-GeneralProjectSettingsData -ProjectPath $projectPath
+    $projectSettings.mode = 'basic'
+    Save-GeneralProjectSettingsData -ProjectPath $projectPath -Settings $projectSettings
+}

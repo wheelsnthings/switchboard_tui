@@ -151,6 +151,20 @@ function Get-WindowTitle {
 }
 
 function Test-TuiWindowActive {
+    $foregroundHandle = [TuiWindowNative]::GetForegroundWindow()
+    if ($foregroundHandle -eq [IntPtr]::Zero) {
+        return $false
+    }
+
+    $knownWindowHandle = [IntPtr]::Zero
+    if ($script:AppState -and $script:AppState.ContainsKey('WindowHandle')) {
+        $knownWindowHandle = [IntPtr]$script:AppState.WindowHandle
+    }
+
+    if ($knownWindowHandle -ne [IntPtr]::Zero) {
+        return ($foregroundHandle -eq $knownWindowHandle)
+    }
+
     $expectedTitle = ''
     if ($script:AppState -and $script:AppState.ContainsKey('WindowTitle')) {
         $expectedTitle = [string]$script:AppState.WindowTitle
@@ -162,11 +176,6 @@ function Test-TuiWindowActive {
         catch {
             $expectedTitle = ''
         }
-    }
-
-    $foregroundHandle = [TuiWindowNative]::GetForegroundWindow()
-    if ($foregroundHandle -eq [IntPtr]::Zero) {
-        return $false
     }
 
     if (-not [string]::IsNullOrWhiteSpace($expectedTitle)) {
@@ -244,6 +253,10 @@ function Set-TuiWindowPlacement {
 
     if ($windowHandle -eq [IntPtr]::Zero) {
         return
+    }
+
+    if ($script:AppState) {
+        $script:AppState.WindowHandle = $windowHandle
     }
 
     Move-WindowToScreen -WindowHandle $windowHandle -Screen $screen

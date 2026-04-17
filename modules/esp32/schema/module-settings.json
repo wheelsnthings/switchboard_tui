@@ -1,5 +1,6 @@
 {
   "platformIoExePath": "",
+  "aiTool": "codex",
   "defaultBoard": "",
   "defaultBaud": 115200,
   "defaultEnvironment": "",

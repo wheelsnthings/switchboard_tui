@@ -19,6 +19,7 @@ It is meant to be a reusable host system that can:
 Current active module focus:
 - `esp32`
 - `webapp` (now fully implemented)
+- `general` (new general-purpose structured work module)
 
 Other modules exist as scaffolding:
 - `python`
@@ -53,10 +54,13 @@ The broader long-term goal is:
 ## Workspace And Root Context
 
 Current workspace root:
-- `C:\Users\Owner\Desktop\switchboardv2`
+- current workspace root on this machine at the time this note was written
 
 Active project folder:
 - `switchboard/`
+
+Active repo root:
+- the active Switchboard repository directory
 
 Reference/archive material exists outside the active project:
 - `reference/`
@@ -68,6 +72,7 @@ That matters because portability is a real requirement.
 Historical note:
 - some absolute paths in this handoff are from an older workspace location and should be treated as reference only
 - use the current repo root and shared filesystem helpers instead of assuming those older paths are still valid
+- if a listed path is missing, find the active Switchboard repo root first and treat file lists as relative to that repo root
 
 ## Portability Requirement
 
@@ -92,47 +97,47 @@ This is not optional. A new AI should preserve this rule in future changes.
 
 A new AI should read these files first, in roughly this order:
 
-1. [SYSTEM-OVERVIEW.md](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/SYSTEM-OVERVIEW.md)
-2. [PRE-ESP32-PLAN.md](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/PRE-ESP32-PLAN.md)
-3. [README.md](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/README.md)
-4. [app/bootstrap.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/app/bootstrap.ps1)
-5. [app/core/app.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/app/core/app.ps1)
-6. [app/core/renderer.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/app/core/renderer.ps1)
-7. [app/core/modules.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/app/core/modules.ps1)
-8. [app/core/filesystem.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/app/core/filesystem.ps1)
-9. [app/core/terminal.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/app/core/terminal.ps1)
-10. [app/core/window.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/app/core/window.ps1)
+1. [SYSTEM-OVERVIEW.md](SYSTEM-OVERVIEW.md)
+2. [plans/PRE-ESP32-PLAN.md](plans/PRE-ESP32-PLAN.md)
+3. [README.md](README.md)
+4. [app/bootstrap.ps1](app/bootstrap.ps1)
+5. [app/core/app.ps1](app/core/app.ps1)
+6. [app/core/renderer.ps1](app/core/renderer.ps1)
+7. [app/core/modules.ps1](app/core/modules.ps1)
+8. [app/core/filesystem.ps1](app/core/filesystem.ps1)
+9. [app/core/terminal.ps1](app/core/terminal.ps1)
+10. [app/core/window.ps1](app/core/window.ps1)
 
 Then read the ESP32 module:
 
-11. [modules/esp32/module.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/module.ps1)
-12. [modules/esp32/menus/root.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/menus/root.ps1)
-13. [modules/esp32/menus/project.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/menus/project.ps1)
-14. [modules/esp32/menus/settings.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/menus/settings.ps1)
-15. [modules/esp32/menus/selectors.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/menus/selectors.ps1)
-16. [modules/esp32/actions/register.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/actions/register.ps1)
-17. [modules/esp32/actions/settings-helpers.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/actions/settings-helpers.ps1)
-18. [modules/esp32/actions/settings-menu-actions.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/actions/settings-menu-actions.ps1)
-19. [modules/esp32/actions/upload.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/actions/upload.ps1)
-20. [modules/esp32/actions/serial-monitor.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/actions/serial-monitor.ps1)
-21. [modules/esp32/actions/import-project.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/actions/import-project.ps1)
-22. [modules/esp32/blueprint/platformio.ini](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/blueprint/platformio.ini)
-23. [modules/esp32/blueprint/src/main.cpp](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/blueprint/src/main.cpp)
+11. [modules/esp32/module.ps1](modules/esp32/module.ps1)
+12. [modules/esp32/menus/root.ps1](modules/esp32/menus/root.ps1)
+13. [modules/esp32/menus/project.ps1](modules/esp32/menus/project.ps1)
+14. [modules/esp32/menus/settings.ps1](modules/esp32/menus/settings.ps1)
+15. [modules/esp32/menus/selectors.ps1](modules/esp32/menus/selectors.ps1)
+16. [modules/esp32/actions/register.ps1](modules/esp32/actions/register.ps1)
+17. [modules/esp32/actions/settings-helpers.ps1](modules/esp32/actions/settings-helpers.ps1)
+18. [modules/esp32/actions/settings-menu-actions.ps1](modules/esp32/actions/settings-menu-actions.ps1)
+19. [modules/esp32/actions/upload.ps1](modules/esp32/actions/upload.ps1)
+20. [modules/esp32/actions/serial-monitor.ps1](modules/esp32/actions/serial-monitor.ps1)
+21. [modules/esp32/actions/import-project.ps1](modules/esp32/actions/import-project.ps1)
+22. [modules/esp32/blueprint/platformio.ini](modules/esp32/blueprint/platformio.ini)
+23. [modules/esp32/blueprint/src/main.cpp](modules/esp32/blueprint/src/main.cpp)
 
 Then read the webapp module:
 
-24. [modules/webapp/module.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/module.ps1)
-25. [modules/webapp/menus/project.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/menus/project.ps1)
-26. [modules/webapp/menus/settings.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/menus/settings.ps1)
-27. [modules/webapp/actions/register.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/actions/register.ps1)
-28. [modules/webapp/actions/settings-helpers.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/actions/settings-helpers.ps1)
-29. [modules/webapp/actions/settings-menu-actions.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/actions/settings-menu-actions.ps1)
-30. [modules/webapp/actions/dev.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/actions/dev.ps1)
-31. [modules/webapp/actions/run-ai.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/actions/run-ai.ps1)
-32. [modules/webapp/actions/create-project.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/actions/create-project.ps1)
-33. [modules/webapp/blueprint/AGENTS.md](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/blueprint/AGENTS.md)
-34. [modules/webapp/blueprint/agents-orchestrator.md](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/blueprint/agents-orchestrator.md)
-35. [WEBAPP-PLAN.md](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/WEBAPP-PLAN.md)
+24. [modules/webapp/module.ps1](modules/webapp/module.ps1)
+25. [modules/webapp/menus/project.ps1](modules/webapp/menus/project.ps1)
+26. [modules/webapp/menus/settings.ps1](modules/webapp/menus/settings.ps1)
+27. [modules/webapp/actions/register.ps1](modules/webapp/actions/register.ps1)
+28. [modules/webapp/actions/settings-helpers.ps1](modules/webapp/actions/settings-helpers.ps1)
+29. [modules/webapp/actions/settings-menu-actions.ps1](modules/webapp/actions/settings-menu-actions.ps1)
+30. [modules/webapp/actions/dev.ps1](modules/webapp/actions/dev.ps1)
+31. [modules/webapp/actions/run-ai.ps1](modules/webapp/actions/run-ai.ps1)
+32. [modules/webapp/actions/create-project.ps1](modules/webapp/actions/create-project.ps1)
+33. [modules/webapp/blueprint/AGENTS.md](modules/webapp/blueprint/AGENTS.md)
+34. [modules/webapp/blueprint/agents-orchestrator.md](modules/webapp/blueprint/agents-orchestrator.md)
+35. [plans/WEBAPP-PLAN.md](plans/WEBAPP-PLAN.md)
 
 ## Current Project State
 
@@ -314,93 +319,93 @@ If a future AI touches the notification system, it should understand:
 
 ### Core runtime
 
-- [app/core/app.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/app/core/app.ps1)
+- [app/core/app.ps1](app/core/app.ps1)
   Main loop, redraw control, idle updates, key handling.
 
-- [app/core/renderer.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/app/core/renderer.ps1)
+- [app/core/renderer.ps1](app/core/renderer.ps1)
   Header rendering, menu rendering, notifications, prompts, message behavior.
 
-- [app/core/state.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/app/core/state.ps1)
+- [app/core/state.ps1](app/core/state.ps1)
   App state, persisted state, blink settings, header values, notification state.
 
-- [app/core/window.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/app/core/window.ps1)
+- [app/core/window.ps1](app/core/window.ps1)
   Screen selection, focus detection, title handling, placement helpers.
 
-- [app/core/terminal.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/app/core/terminal.ps1)
+- [app/core/terminal.ps1](app/core/terminal.ps1)
   Side-launched terminal behavior.
   Important recent change: `wt.exe` path no longer blocks the TUI waiting on foreground window detection.
 
-- [app/core/filesystem.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/app/core/filesystem.ps1)
+- [app/core/filesystem.ps1](app/core/filesystem.ps1)
   Platform paths, project index handling, JSON/text IO, normalization, portability helpers.
 
-- [app/core/modules.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/app/core/modules.ps1)
+- [app/core/modules.ps1](app/core/modules.ps1)
   Module manifest import, module validation, module project discovery.
 
 ### ESP32 module
 
-- [modules/esp32/module.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/module.ps1)
+- [modules/esp32/module.ps1](modules/esp32/module.ps1)
   Module contract, root/project menu factories, action ownership.
 
-- [modules/esp32/actions/settings-helpers.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/actions/settings-helpers.ps1)
+- [modules/esp32/actions/settings-helpers.ps1](modules/esp32/actions/settings-helpers.ps1)
   ESP32 settings load/save/effective resolution, PlatformIO detection, environment parsing, port detection.
 
-- [modules/esp32/actions/settings-menu-actions.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/actions/settings-menu-actions.ps1)
+- [modules/esp32/actions/settings-menu-actions.ps1](modules/esp32/actions/settings-menu-actions.ps1)
   Guided in-app settings changes.
 
-- [modules/esp32/actions/upload.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/actions/upload.ps1)
+- [modules/esp32/actions/upload.ps1](modules/esp32/actions/upload.ps1)
   Real PlatformIO upload launch behavior.
 
-- [modules/esp32/actions/serial-monitor.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/actions/serial-monitor.ps1)
+- [modules/esp32/actions/serial-monitor.ps1](modules/esp32/actions/serial-monitor.ps1)
   Real PlatformIO monitor launch behavior.
 
-- [modules/esp32/actions/import-project.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/actions/import-project.ps1)
+- [modules/esp32/actions/import-project.ps1](modules/esp32/actions/import-project.ps1)
   Existing project adoption path.
 
-- [modules/esp32/menus/settings.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/menus/settings.ps1)
+- [modules/esp32/menus/settings.ps1](modules/esp32/menus/settings.ps1)
   ESP32 settings menu.
 
-- [modules/esp32/menus/selectors.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/esp32/menus/selectors.ps1)
+- [modules/esp32/menus/selectors.ps1](modules/esp32/menus/selectors.ps1)
   Board/port selectors.
 
 ### Webapp module
 
-- [modules/webapp/module.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/module.ps1)
+- [modules/webapp/module.ps1](modules/webapp/module.ps1)
   Module contract, ProjectMenuFactory (dynamic — reads mode for block indicators).
 
-- [modules/webapp/actions/settings-helpers.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/actions/settings-helpers.ps1)
+- [modules/webapp/actions/settings-helpers.ps1](modules/webapp/actions/settings-helpers.ps1)
   Module and project settings load/save, effective settings resolution, string setting prompt helper.
 
-- [modules/webapp/actions/settings-menu-actions.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/actions/settings-menu-actions.ps1)
+- [modules/webapp/actions/settings-menu-actions.ps1](modules/webapp/actions/settings-menu-actions.ps1)
   Settings menu navigation helpers, all settings change actions, `Invoke-WebAppApplyMode` (shared mode switch logic).
 
-- [modules/webapp/actions/dev.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/actions/dev.ps1)
+- [modules/webapp/actions/dev.ps1](modules/webapp/actions/dev.ps1)
   Launches dev workflow command in a side terminal.
 
-- [modules/webapp/actions/test.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/actions/test.ps1)
+- [modules/webapp/actions/test.ps1](modules/webapp/actions/test.ps1)
   Launches test command in a side terminal.
 
-- [modules/webapp/actions/run-ai.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/actions/run-ai.ps1)
+- [modules/webapp/actions/run-ai.ps1](modules/webapp/actions/run-ai.ps1)
   Launches configured AI tool with correct flags, cd to project, instructs AI to read AGENTS.md.
 
-- [modules/webapp/actions/create-project.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/actions/create-project.ps1)
+- [modules/webapp/actions/create-project.ps1](modules/webapp/actions/create-project.ps1)
   Blueprint copy, placeholder substitution, initial project settings write.
 
-- [modules/webapp/menus/project.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/menus/project.ps1)
+- [modules/webapp/menus/project.ps1](modules/webapp/menus/project.ps1)
   Dynamic project menu with block-character mode indicators.
 
-- [modules/webapp/menus/settings.ps1](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/menus/settings.ps1)
+- [modules/webapp/menus/settings.ps1](modules/webapp/menus/settings.ps1)
   Module and project settings menus.
 
-- [modules/webapp/blueprint/AGENTS.md](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/blueprint/AGENTS.md)
+- [modules/webapp/blueprint/AGENTS.md](modules/webapp/blueprint/AGENTS.md)
   Basic mode AGENTS.md template. Copied to project root on creation.
 
-- [modules/webapp/blueprint/agents-orchestrator.md](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/blueprint/agents-orchestrator.md)
+- [modules/webapp/blueprint/agents-orchestrator.md](modules/webapp/blueprint/agents-orchestrator.md)
   Orchestrator mode AGENTS.md template. Written to project root when switching to orchestrator mode.
 
-- [modules/webapp/blueprint/context.md](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/blueprint/context.md)
+- [modules/webapp/blueprint/context.md](modules/webapp/blueprint/context.md)
   Project context/log template with `{{PROJECT_NAME}}` and `{{CREATED_DATE}}` placeholders.
 
-- [modules/webapp/blueprint/orchestrator/](/abs/path/C:/Users/Owner/Desktop/switchboardv2/switchboard/modules/webapp/blueprint/orchestrator/)
+- [modules/webapp/blueprint/orchestrator/](modules/webapp/blueprint/orchestrator/)
   Orchestrator support files: routing-guide.md, worker-rules.md, dispatch/*.bat scripts.
   Copied to project on first activation of orchestrator mode.
 
@@ -413,8 +418,7 @@ This system now knows how to find PlatformIO in several ways:
 
 This was important because the user’s environment did not expose `pio` on PATH even though PlatformIO was installed.
 
-The current implementation already found:
-- `C:\Users\Owner\.platformio\penv\Scripts\pio.exe`
+The current implementation already found a user-local PlatformIO install under the standard `.platformio\penv\Scripts\` location in the current user's profile.
 
 Do not regress this.
 
@@ -474,7 +478,7 @@ The best next step is not broad architecture redesign.
 For ESP32:
 - continued real-world use of the ESP32 module
 - collect friction from actual projects
-- record it in `PRE-ESP32-PLAN.md`
+- record it in `plans/PRE-ESP32-PLAN.md`
 - fix high-signal issues as they appear
 
 For webapp:

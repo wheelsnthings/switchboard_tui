@@ -36,6 +36,55 @@ function Replace-WithEsp32ProjectSettingsMenu {
     Replace-CurrentMenu -Menu (New-Esp32ProjectSettingsMenuDefinition -ProjectPath $ProjectPath)
 }
 
+function Replace-WithEsp32ProjectMenuPreservingSelection {
+    param(
+        [Parameter(Mandatory)]
+        [string]$ProjectPath
+    )
+
+    $currentMenuState = Get-CurrentMenu
+    $selectedIndex = 0
+    $scrollOffset = 0
+
+    if ($null -ne $currentMenuState) {
+        $selectedIndex = [int]$currentMenuState.Index
+        $scrollOffset = [int]$currentMenuState.ScrollOffset
+    }
+
+    . (Join-Path (Get-ModuleInfo -ModuleId 'esp32').MenusRoot 'project.ps1')
+    Replace-CurrentMenu -Menu (New-Esp32ProjectMenu -Module (Get-ModuleInfo -ModuleId 'esp32') -ProjectPath $ProjectPath)
+
+    $updatedMenuState = Get-CurrentMenu
+    if ($null -eq $updatedMenuState) {
+        return
+    }
+
+    $visibleIndices = Get-VisibleMenuIndices -Menu $updatedMenuState.Menu
+    if ($visibleIndices.Count -eq 0) {
+        $updatedMenuState.Index = 0
+        $updatedMenuState.ScrollOffset = 0
+        return
+    }
+
+    $selectableVisibleIndices = Get-SelectableVisibleIndices -Menu $updatedMenuState.Menu
+    if ($selectableVisibleIndices.Count -eq 0) {
+        $updatedMenuState.Index = 0
+        $updatedMenuState.ScrollOffset = 0
+        return
+    }
+
+    if ($selectedIndex -gt ($visibleIndices.Count - 1)) {
+        $selectedIndex = $visibleIndices.Count - 1
+    }
+
+    if (-not ($selectableVisibleIndices -contains $selectedIndex)) {
+        $selectedIndex = [int]$selectableVisibleIndices[0]
+    }
+
+    $updatedMenuState.Index = $selectedIndex
+    $updatedMenuState.ScrollOffset = [Math]::Max(0, [Math]::Min($scrollOffset, $selectedIndex))
+}
+
 function Open-Esp32ModuleBoardSelectionMenu {
     param(
         [string]$Filter = ''
@@ -143,6 +192,23 @@ function Invoke-Esp32SetPlatformIoExePath {
     }
 
     $settings.platformIoExePath = $candidate
+    Save-Esp32ModuleSettingsData -Settings $settings
+    Replace-WithEsp32ModuleSettingsMenu
+}
+
+function Invoke-Esp32SetModuleAiTool {
+    param($Context)
+
+    . (Join-Path (Get-ModuleInfo -ModuleId 'esp32').ActionsRoot 'settings-helpers.ps1')
+    . (Join-Path (Get-ModuleInfo -ModuleId 'esp32').ActionsRoot 'settings-menu-actions.ps1')
+
+    $settings = Get-Esp32ModuleSettingsData
+    $result = Read-Esp32OptionalStringSetting -Title 'ESP32 Module Settings' -Prompt 'AI tool for Run AI (e.g. codex, claude, gemini)' -CurrentValue ([string]$settings.aiTool)
+    if ($result.Cancelled) {
+        return
+    }
+
+    $settings.aiTool = [string]$result.Value
     Save-Esp32ModuleSettingsData -Settings $settings
     Replace-WithEsp32ModuleSettingsMenu
 }
@@ -302,6 +368,108 @@ function Invoke-Esp32OpenProjectSettingsJson {
     $projectPath = $Context.ProjectPath
     $settingsPath = Initialize-ProjectSettingsFile -ModuleId 'esp32' -ProjectPath $projectPath
     Invoke-ActionById -Id 'files.open-in-tui' -Context @{ Path = $settingsPath }
+}
+
+function Invoke-Esp32SetBasicMode {
+    param($Context)
+
+    . (Join-Path (Get-ModuleInfo -ModuleId 'esp32').ActionsRoot 'settings-helpers.ps1')
+    . (Join-Path (Get-ModuleInfo -ModuleId 'esp32').ActionsRoot 'settings-menu-actions.ps1')
+    $projectPath = $Context.ProjectPath
+    Invoke-Esp32ApplyMode -ProjectPath $projectPath -TargetMode 'basic'
+    Replace-WithEsp32ProjectMenuPreservingSelection -ProjectPath $projectPath
+}
+
+function Invoke-Esp32SetOrchestratorMode {
+    param($Context)
+
+    . (Join-Path (Get-ModuleInfo -ModuleId 'esp32').ActionsRoot 'settings-helpers.ps1')
+    . (Join-Path (Get-ModuleInfo -ModuleId 'esp32').ActionsRoot 'settings-menu-actions.ps1')
+    $projectPath = $Context.ProjectPath
+    Invoke-Esp32ApplyMode -ProjectPath $projectPath -TargetMode 'orchestrator'
+    Replace-WithEsp32ProjectMenuPreservingSelection -ProjectPath $projectPath
+}
+
+function Invoke-Esp32ApplyMode {
+    param(
+        [Parameter(Mandatory)]
+        [string]$ProjectPath,
+
+        [Parameter(Mandatory)]
+        [string]$TargetMode
+    )
+
+    $settings = Get-Esp32ProjectSettingsData -ProjectPath $ProjectPath
+    $currentMode = [string]$settings.mode
+    if ([string]::IsNullOrWhiteSpace($currentMode)) {
+        $currentMode = 'basic'
+    }
+
+    if ($currentMode -eq $TargetMode) {
+        $projectName = Split-Path -Path $ProjectPath -Leaf
+        Set-TuiNotification -Message ("Already in $TargetMode mode: $projectName") -DurationMs 2000
+        return
+    }
+
+    $blueprintRoot = (Get-ModuleInfo -ModuleId 'esp32').BlueprintRoot
+    if ($TargetMode -eq 'orchestrator') {
+        $agentsMdTemplatePath = Join-Path $blueprintRoot 'agents-orchestrator.md'
+    }
+    else {
+        $agentsMdTemplatePath = Join-Path $blueprintRoot 'AGENTS.md'
+    }
+
+    if (-not (Test-Path -LiteralPath $agentsMdTemplatePath -PathType Leaf)) {
+        Show-Message -Message ("AGENTS.md template not found for mode: {0}`n`nExpected at: {1}" -f $TargetMode, $agentsMdTemplatePath)
+        return
+    }
+
+    $agentsMdPath = Join-Path $ProjectPath 'AGENTS.md'
+    $newContent = Get-Content -LiteralPath $agentsMdTemplatePath -Raw
+    Write-TextFile -Path $agentsMdPath -Value $newContent
+
+    if ($TargetMode -eq 'orchestrator') {
+        $orchestratorDest = Join-Path $ProjectPath 'orchestrator'
+        $orchestratorSource = Join-Path $blueprintRoot 'orchestrator'
+        if (-not (Test-Path -LiteralPath $orchestratorDest -PathType Container)) {
+            if (Test-Path -LiteralPath $orchestratorSource -PathType Container) {
+                Copy-DirectoryContents -Source $orchestratorSource -Destination $orchestratorDest
+            }
+            else {
+                Show-Message -Message ("Orchestrator files could not be found in the blueprint.`n`nExpected at: {0}`n`nAGENTS.md has been updated but orchestrator files were not copied." -f $orchestratorSource)
+            }
+        }
+    }
+
+    $settings.mode = $TargetMode
+    Save-Esp32ProjectSettingsData -ProjectPath $ProjectPath -Settings $settings
+
+    $projectName = Split-Path -Path $ProjectPath -Leaf
+    Set-TuiNotification -Message ("Switched to $TargetMode mode: $projectName") -DurationMs 3000
+}
+
+function Invoke-Esp32SwitchMode {
+    param($Context)
+
+    . (Join-Path (Get-ModuleInfo -ModuleId 'esp32').ActionsRoot 'settings-helpers.ps1')
+    . (Join-Path (Get-ModuleInfo -ModuleId 'esp32').ActionsRoot 'settings-menu-actions.ps1')
+
+    $projectPath = $Context.ProjectPath
+    $settings = Get-Esp32ProjectSettingsData -ProjectPath $projectPath
+    $currentMode = [string]$settings.mode
+    if ([string]::IsNullOrWhiteSpace($currentMode)) {
+        $currentMode = 'basic'
+    }
+    $targetMode = if ($currentMode -eq 'basic') { 'orchestrator' } else { 'basic' }
+
+    $projectName = Split-Path -Path $projectPath -Leaf
+    $confirmed = (Prompt-ForInput -Title 'Switch Mode' -Prompt ("Switch {0} from {1} to {2}?`nType yes to confirm or leave blank to cancel." -f $projectName, $currentMode, $targetMode)).Trim()
+    if ($confirmed -ne 'yes') {
+        return
+    }
+
+    Invoke-Esp32ApplyMode -ProjectPath $projectPath -TargetMode $targetMode
+    Replace-WithEsp32ProjectSettingsMenu -ProjectPath $projectPath
 }
 
 function Invoke-Esp32SearchDefaultBoard {

@@ -17,10 +17,22 @@ It is not a single app. It is a platform that hosts specialist modules.
 Active modules:
 - `esp32` - PlatformIO firmware development
 - `webapp` - Web application development with basic/orchestrator mode system
+- `general` - General-purpose structured AI work with basic/orchestrator mode system
 
 The platform is located at:
-- workspace root: `C:\Users\Owner\Desktop\switchboardv2`
+- workspace root: use the current Switchboard workspace root on this machine
 - active project: `switchboard/`
+- active repo root: workspace root + `switchboard/`
+- current git remote: `https://github.com/wheelsnthings/switchboard.git`
+- default branch: `main`
+
+GitHub sync note:
+- the repo can be pushed to and pulled from GitHub
+- if a push or pull fails due to network restrictions in the local agent sandbox, retry it with escalated permissions instead of assuming the remote is broken
+
+Path note:
+- all file paths listed below are relative to the active repo root unless stated otherwise
+- if any listed path is missing, locate the active Switchboard repo first, then continue from there
 
 ---
 
@@ -52,6 +64,9 @@ Only use `Show-Message` for errors that require user acknowledgment.
 ## What To Read First
 
 Read these in order before making changes.
+
+All paths below are relative to the active repo root:
+- `workspace root + switchboard/`
 
 ### Platform overview
 
@@ -85,7 +100,7 @@ Read these in order before making changes.
 16. `modules/webapp/menus/settings.ps1`
 17. `modules/webapp/blueprint/AGENTS.md` - basic mode template
 18. `modules/webapp/blueprint/agents-orchestrator.md` - orchestrator mode template
-19. `WEBAPP-PLAN.md` - design decisions and rationale
+19. `plans/WEBAPP-PLAN.md` - design decisions and rationale
 
 ---
 
@@ -154,7 +169,7 @@ Replace-CurrentMenu -Menu (New-SomeMenuDefinition)
 
 ## What Not To Do
 
-- Do not hardcode paths like `C:\Users\Owner\...`
+- Do not hardcode paths like `C:\Users\<user>\...`
 - Do not put module logic in `app/core/` files unless it is truly platform-wide
 - Do not use em dashes or curly quotes in `.ps1` files
 - Do not manually write to AGENTS.md inside webapp projects

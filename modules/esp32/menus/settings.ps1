@@ -1,6 +1,7 @@
 function New-Esp32ModuleSettingsMenuDefinition {
     $settings = Get-Esp32ModuleSettingsData
     $resolvedPlatformIoCommand = Get-Esp32PlatformIoCommand
+    $aiToolValue = Format-Esp32SettingValue -Value $settings.aiTool -EmptyLabel 'codex'
     $platformIoPathValue = ''
     if (-not [string]::IsNullOrWhiteSpace($settings.platformIoExePath)) {
         $platformIoPathValue = [string]$settings.platformIoExePath
@@ -20,6 +21,9 @@ function New-Esp32ModuleSettingsMenuDefinition {
         Title = 'ESP32 Module Settings'
         MenuKey = 'esp32-module-settings'
         Items = @(
+            (New-SectionHeader -Label 'AI')
+            (New-MenuItem -Label ("AI Tool: {0}" -f $aiToolValue) -ActionId 'esp32.module-settings.set-ai-tool')
+            (New-SeparatorItem)
             (New-SectionHeader -Label 'Tooling')
             (New-MenuItem -Label ("PlatformIO Executable: {0}" -f $platformIoPathValue) -ActionId 'esp32.module-settings.set-pio-exe-path')
             (New-SeparatorItem)
@@ -44,6 +48,7 @@ function New-Esp32ProjectSettingsMenuDefinition {
 
     $effective = Read-Esp32EffectiveSettings -ProjectPath $ProjectPath
     $projectSettings = $effective.project
+    $modeValue = Format-Esp32SettingValue -Value $effective.mode -EmptyLabel 'basic'
 
     $projectBoard = Format-Esp32SettingValue -Value $projectSettings.board -EmptyLabel '(inherit module default)'
     $projectPort = Format-Esp32SettingValue -Value $projectSettings.port -EmptyLabel '(prompt/tool default)'
@@ -69,6 +74,9 @@ function New-Esp32ProjectSettingsMenuDefinition {
             (New-MenuItem -Label ("Effective Baud: {0}" -f ([string]([int]$effective.baud))) -ItemType 'separator')
             (New-MenuItem -Label ("Effective Environment: {0}" -f $effectiveEnvironment) -ItemType 'separator')
             (New-MenuItem -Label ("Detected Environments: {0}" -f $availableEnvironments) -ItemType 'separator')
+            (New-SeparatorItem)
+            (New-SectionHeader -Label 'Mode')
+            (New-MenuItem -Label ("Active Mode: {0}" -f $modeValue) -ActionId 'esp32.project-settings.switch-mode' -ActionContext @{ ProjectPath = $ProjectPath })
             (New-SeparatorItem)
             (New-SectionHeader -Label 'Advanced')
             (New-MenuItem -Label 'Open Raw JSON' -ActionId 'esp32.project-settings.open-json' -ActionContext @{ ProjectPath = $ProjectPath })

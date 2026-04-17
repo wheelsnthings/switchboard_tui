@@ -164,7 +164,7 @@ Recommended indicator style:
 
 Example:
 
-- `█ PlatformIO: C:\Users\name\.platformio\penv\Scripts\pio.exe`
+- `█ PlatformIO: <user-profile>\\.platformio\\penv\\Scripts\\pio.exe`
 - `░ micro: not found`
 
 Selecting a dependency should open a tool-specific dependency details menu.

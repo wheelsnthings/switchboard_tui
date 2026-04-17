@@ -119,6 +119,7 @@ function Initialize-AppState {
         CurrentModuleId = $null
         CurrentProjectPath = $null
         CopiedItem = $null
+        WindowHandle = [IntPtr]::Zero
         PersistedSectionStates = $persistedSectionStates
         MenuVisibility = $menuVisibility
         HeaderTopPadding = 1

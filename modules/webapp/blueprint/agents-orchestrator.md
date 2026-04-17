@@ -39,6 +39,8 @@ Consult `orchestrator/routing-guide.md` before every dispatch. If uncertain:
 
 If the user explicitly names an AI, use that AI without question.
 
+If the current AI runtime does not support actual dispatching or sub-agent routing in this session, say that clearly to the user and use a single-agent fallback instead of pretending orchestration happened.
+
 ## Dispatching
 
 Never inline the briefing as a command string argument. Special characters, quotes, and newlines in the briefing will break the command.

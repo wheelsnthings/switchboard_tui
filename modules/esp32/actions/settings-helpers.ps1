@@ -2,6 +2,7 @@ function Get-Esp32ModuleSettingsData {
     $settingsPath = Initialize-ModuleSettingsFile -ModuleId 'esp32'
     $settings = Read-JsonFileAsHashtable -Path $settingsPath -Fallback @{
         platformIoExePath = ''
+        aiTool = 'codex'
         defaultBoard = ''
         defaultBaud = 115200
         defaultEnvironment = ''
@@ -10,6 +11,9 @@ function Get-Esp32ModuleSettingsData {
 
     if (-not $settings.ContainsKey('platformIoExePath')) {
         $settings.platformIoExePath = ''
+    }
+    if (-not $settings.ContainsKey('aiTool')) {
+        $settings.aiTool = 'codex'
     }
     if (-not $settings.ContainsKey('defaultBoard')) {
         $settings.defaultBoard = ''
@@ -36,6 +40,7 @@ function Save-Esp32ModuleSettingsData {
     $settingsPath = Initialize-ModuleSettingsFile -ModuleId 'esp32'
     Write-JsonFile -Path $settingsPath -InputObject @{
         platformIoExePath = [string]$Settings.platformIoExePath
+        aiTool = [string]$Settings.aiTool
         defaultBoard = [string]$Settings.defaultBoard
         defaultBaud = [int]$Settings.defaultBaud
         defaultEnvironment = [string]$Settings.defaultEnvironment
@@ -51,12 +56,16 @@ function Get-Esp32ProjectSettingsData {
 
     $settingsPath = Initialize-ProjectSettingsFile -ModuleId 'esp32' -ProjectPath $ProjectPath
     $settings = Read-JsonFileAsHashtable -Path $settingsPath -Fallback @{
+        mode = 'basic'
         board = ''
         baud = 115200
         port = ''
         environment = ''
     }
 
+    if (-not $settings.ContainsKey('mode')) {
+        $settings.mode = 'basic'
+    }
     if (-not $settings.ContainsKey('board')) {
         $settings.board = ''
     }
@@ -84,6 +93,7 @@ function Save-Esp32ProjectSettingsData {
 
     $settingsPath = Initialize-ProjectSettingsFile -ModuleId 'esp32' -ProjectPath $ProjectPath
     Write-JsonFile -Path $settingsPath -InputObject @{
+        mode = [string]$Settings.mode
         board = [string]$Settings.board
         baud = [int]$Settings.baud
         port = [string]$Settings.port
@@ -126,6 +136,7 @@ function Read-Esp32EffectiveSettings {
     }
 
     return @{
+        mode = [string]$projectSettings.mode
         board = $effectiveBoard
         baud = $effectiveBaud
         port = $effectivePort
