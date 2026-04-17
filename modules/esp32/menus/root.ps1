@@ -9,6 +9,7 @@ function New-Esp32ModuleMenu {
         (New-SectionHeader -Label 'Module Actions')
         (New-MenuItem -Label 'Create New Project' -ActionId 'project.create' -ActionContext @{ ModuleId = $Module.Id } -Metadata @{ InfoText = 'Creates a new managed ESP32 PlatformIO project from the ESP32 blueprint.' })
         (New-MenuItem -Label 'Import Existing PlatformIO Project' -ActionId 'esp32.import-project' -Metadata @{ InfoText = 'Registers an existing PlatformIO project with Switchboard without moving it into the managed projects folder.' })
+        (New-MenuItem -Label 'Dependencies' -ActionId 'settings.open-dependencies' -ActionContext @{ ModuleId = $Module.Id } -Metadata @{ InfoText = 'Opens the dependency screen filtered to ESP32 tooling, shared setup, and AI tools relevant to firmware work.' })
         (New-MenuItem -Label 'Module Settings' -ActionId 'settings.open-module-settings' -ActionContext @{ ModuleId = $Module.Id } -Metadata @{ InfoText = 'Opens shared ESP32 settings such as PlatformIO command location, default board, default environment, and AI tool.' })
         (New-MenuItem -Label 'Open Projects Root' -ActionId 'project.reveal-in-explorer' -ActionContext @{ Path = $Module.ProjectsRoot } -Metadata @{ InfoText = 'Opens the managed ESP32 projects folder in Windows Explorer.' })
     )

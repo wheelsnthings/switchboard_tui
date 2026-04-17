@@ -1,7 +1,9 @@
 function New-DependencyDetailsMenuDefinition {
     param(
         [Parameter(Mandatory)]
-        [string]$DependencyId
+        [string]$DependencyId,
+
+        [string]$ModuleId
     )
 
     $status = Get-DependencyStatus -DependencyId $DependencyId
@@ -29,7 +31,7 @@ function New-DependencyDetailsMenuDefinition {
         (New-MenuItem -Label ("Notes: {0}" -f $notes) -ItemType 'separator' -Metadata @{ InfoText = 'Additional notes about this dependency status.' })
         (New-SeparatorItem)
         (New-SectionHeader -Label 'Actions')
-        (New-MenuItem -Label 'Check Again' -ActionId 'settings.refresh-dependency-details' -ActionContext @{ DependencyId = $DependencyId } -Metadata @{ InfoText = 'Refreshes detection for this dependency and rebuilds the detail screen.' })
+        (New-MenuItem -Label 'Check Again' -ActionId 'settings.refresh-dependency-details' -ActionContext @{ DependencyId = $DependencyId; ModuleId = $ModuleId } -Metadata @{ InfoText = 'Refreshes detection for this dependency and rebuilds the detail screen.' })
     )
 
     if ($DependencyId -eq 'platformio') {
@@ -67,6 +69,6 @@ function New-DependencyDetailsMenuDefinition {
         Title = ("Dependency: {0}" -f $status.Label)
         Items = $items
         MenuType = 'DependencyDetailsMenu'
-        MenuKey = ("dependency-details|{0}" -f $DependencyId)
+        MenuKey = ("dependency-details|{0}|{1}" -f $(if ([string]::IsNullOrWhiteSpace($ModuleId)) { 'global' } else { $ModuleId }), $DependencyId)
     }
 }

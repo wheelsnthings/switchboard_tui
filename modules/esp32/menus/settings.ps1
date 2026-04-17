@@ -26,6 +26,7 @@ function New-Esp32ModuleSettingsMenuDefinition {
             (New-SeparatorItem)
             (New-SectionHeader -Label 'Tooling')
             (New-MenuItem -Label ("PlatformIO Executable: {0}" -f $platformIoPathValue) -ActionId 'esp32.module-settings.set-pio-exe-path')
+            (New-MenuItem -Label 'Dependencies' -ActionId 'settings.open-dependencies' -ActionContext @{ ModuleId = 'esp32' })
             (New-SeparatorItem)
             (New-SectionHeader -Label 'ESP32 Defaults')
             (New-MenuItem -Label ("Default Board: {0}" -f $boardValue) -ActionId 'esp32.module-settings.set-default-board')

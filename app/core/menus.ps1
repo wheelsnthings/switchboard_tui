@@ -337,18 +337,24 @@ function Get-GlobalSettingsMenu {
 }
 
 function New-DependenciesMenu {
+    param(
+        [string]$ModuleId
+    )
+
     . (Join-Path $PSScriptRoot '..\menus\dependencies.ps1')
-    return (New-DependenciesMenuDefinition)
+    return (New-DependenciesMenuDefinition -ModuleId $ModuleId)
 }
 
 function New-DependencyDetailsMenu {
     param(
         [Parameter(Mandatory)]
-        [string]$DependencyId
+        [string]$DependencyId,
+
+        [string]$ModuleId
     )
 
     . (Join-Path $PSScriptRoot '..\menus\dependency-details.ps1')
-    return (New-DependencyDetailsMenuDefinition -DependencyId $DependencyId)
+    return (New-DependencyDetailsMenuDefinition -DependencyId $DependencyId -ModuleId $ModuleId)
 }
 
 function New-MainMenuVisibilityMenu {
@@ -444,6 +450,7 @@ function New-ModuleMenu {
     $items = @(
         (New-SectionHeader -Label 'Module Actions')
         (New-MenuItem -Label 'Create New Project' -ActionId 'project.create' -ActionContext @{ ModuleId = $ModuleId } -Metadata @{ InfoText = ("Creates a new {0} project inside this module's managed projects folder using the module blueprint." -f $module.Name) })
+        (New-MenuItem -Label 'Dependencies' -ActionId 'settings.open-dependencies' -ActionContext @{ ModuleId = $ModuleId } -Metadata @{ InfoText = ("Opens the dependency screen filtered to {0}-related tooling." -f $module.Name) })
         (New-MenuItem -Label 'Module Settings' -ActionId 'settings.open-module-settings' -ActionContext @{ ModuleId = $ModuleId } -Metadata @{ InfoText = ("Opens module-wide settings for {0}. These settings affect new projects or shared tooling behavior for that project type." -f $module.Name) })
         (New-MenuItem -Label 'Open Projects Root' -ActionId 'project.reveal-in-explorer' -ActionContext @{ Path = $module.ProjectsRoot } -Metadata @{ InfoText = ("Opens the managed projects root for {0} in Windows Explorer." -f $module.Name) })
     )

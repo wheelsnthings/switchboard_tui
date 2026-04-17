@@ -1,5 +1,6 @@
 function Invoke-SettingsOpenDependencies {
     param($Context)
 
-    Open-Menu -Menu (New-DependenciesMenu)
+    $moduleId = [string]$Context.ModuleId
+    Open-Menu -Menu (New-DependenciesMenu -ModuleId $moduleId)
 }

@@ -43,6 +43,76 @@ function Get-CommandDependencyStatus {
     }
 }
 
+function Get-DependencyDefinitions {
+    return @(
+        [pscustomobject]@{
+            Id = 'git'
+            Category = 'Shared Tooling'
+            ModuleIds = @('esp32', 'webapp', 'general', 'python')
+        }
+        [pscustomobject]@{
+            Id = 'micro'
+            Category = 'Shared Tooling'
+            ModuleIds = @('esp32', 'webapp', 'general', 'python')
+        }
+        [pscustomobject]@{
+            Id = 'python'
+            Category = 'Shared Tooling'
+            ModuleIds = @('esp32', 'webapp', 'python')
+        }
+        [pscustomobject]@{
+            Id = 'platformio'
+            Category = 'ESP32 Tooling'
+            ModuleIds = @('esp32')
+        }
+        [pscustomobject]@{
+            Id = 'esp32-platform-support'
+            Category = 'ESP32 Tooling'
+            ModuleIds = @('esp32')
+        }
+        [pscustomobject]@{
+            Id = 'codex'
+            Category = 'AI Tooling'
+            ModuleIds = @('esp32', 'webapp', 'general')
+        }
+        [pscustomobject]@{
+            Id = 'claude'
+            Category = 'AI Tooling'
+            ModuleIds = @('esp32', 'webapp', 'general')
+        }
+        [pscustomobject]@{
+            Id = 'gemini'
+            Category = 'AI Tooling'
+            ModuleIds = @('esp32', 'webapp', 'general')
+        }
+    )
+}
+
+function Get-DependencyDefinition {
+    param(
+        [Parameter(Mandatory)]
+        [string]$DependencyId
+    )
+
+    return @(Get-DependencyDefinitions | Where-Object { $_.Id -eq $DependencyId } | Select-Object -First 1)[0]
+}
+
+function Get-DependencyIdsForModule {
+    param(
+        [string]$ModuleId
+    )
+
+    if ([string]::IsNullOrWhiteSpace($ModuleId)) {
+        return @((Get-DependencyDefinitions | ForEach-Object { [string]$_.Id }))
+    }
+
+    return @(
+        Get-DependencyDefinitions |
+            Where-Object { @($_.ModuleIds) -contains $ModuleId } |
+            ForEach-Object { [string]$_.Id }
+    )
+}
+
 function Test-WingetAvailable {
     return ($null -ne (Get-Command winget -ErrorAction SilentlyContinue))
 }
@@ -187,12 +257,16 @@ function Get-DependencyInstallCapability {
 }
 
 function Get-KnownDependencyIds {
-    return @('platformio', 'esp32-platform-support', 'micro', 'python', 'git', 'codex', 'claude', 'gemini')
+    return @((Get-DependencyDefinitions | ForEach-Object { [string]$_.Id }))
 }
 
 function Get-AllDependencyStatuses {
+    param(
+        [string]$ModuleId
+    )
+
     $statuses = @()
-    foreach ($dependencyId in (Get-KnownDependencyIds)) {
+    foreach ($dependencyId in (Get-DependencyIdsForModule -ModuleId $ModuleId)) {
         $statuses += Get-DependencyStatus -DependencyId $dependencyId
     }
 

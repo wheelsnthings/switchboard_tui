@@ -16,21 +16,37 @@ function Get-MenuDisplayLine {
         [Parameter(Mandatory)]
         [hashtable]$Item,
 
-        [hashtable]$Menu
+        [hashtable]$Menu,
+
+        [int]$MaxWidth = 0
     )
 
+    $line = ''
     switch ($Item.ItemType) {
         'section-header' {
             $indicator = if (Get-MenuSectionExpanded -Menu $Menu -Item $Item) { 'v' } else { '>' }
-            return ("  {0} [{1}]" -f $indicator, $Item.Label.ToUpperInvariant())
+            $line = ("  {0} [{1}]" -f $indicator, $Item.Label.ToUpperInvariant())
+            break
         }
         'separator' {
-            return ("  {0}" -f $Item.Label)
+            $line = ("  {0}" -f $Item.Label)
+            break
         }
         default {
-            return ("  {0}" -f $Item.Label)
+            $line = ("  {0}" -f $Item.Label)
+            break
         }
     }
+
+    if ($MaxWidth -gt 0 -and $line.Length -gt $MaxWidth) {
+        if ($MaxWidth -le 3) {
+            return $line.Substring(0, $MaxWidth)
+        }
+
+        return ($line.Substring(0, ($MaxWidth - 3)) + '...')
+    }
+
+    return $line
 }
 
 function Get-MenuItemInfoText {
@@ -987,7 +1003,7 @@ function Redraw-MenuViewport {
         [Console]::SetCursorPosition(0, $row)
 
         $item = $menu.Items[[int]$visibleIndices[$i]]
-        $line = (Get-MenuDisplayLine -Item $item -Menu $menu).PadRight($windowWidth)
+        $line = (Get-MenuDisplayLine -Item $item -Menu $menu -MaxWidth $windowWidth).PadRight($windowWidth)
         [Console]::Write($line)
     }
 
@@ -1092,7 +1108,7 @@ function Show-Menu {
     $endIndex = [Math]::Min($visibleIndices.Count, $MenuState.ScrollOffset + $maxVisibleItems)
     for ($i = $MenuState.ScrollOffset; $i -lt $endIndex; $i++) {
         $item = $menu.Items[[int]$visibleIndices[$i]]
-        Write-Host (Get-MenuDisplayLine -Item $item -Menu $menu)
+        Write-Host ((Get-MenuDisplayLine -Item $item -Menu $menu -MaxWidth $windowWidth).PadRight($windowWidth))
     }
 
     $visibleCount = $endIndex - $MenuState.ScrollOffset
