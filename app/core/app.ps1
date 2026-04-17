@@ -11,10 +11,13 @@ function Start-TuiPlatform {
     try {
         Initialize-PlatformFiles
         Initialize-AppState
+        Stop-OrphanedKioskOverlayProcesses
+        $script:AppState.KioskModeEnabled = Get-GlobalKioskModeEnabled
         Register-BuiltInActions
         Register-Modules
         Set-TuiWindowTitle -Title 'Switchboard'
         Set-TuiWindowPlacement
+        Sync-TuiKioskMode
         Set-TuiTheme
         Set-CursorVisibility -Visible $false
         Push-Menu -Menu (Get-MainMenu)
@@ -246,6 +249,12 @@ function Start-TuiPlatform {
         throw
     }
     finally {
+        try {
+            Exit-TuiKioskMode
+        }
+        catch {
+            Write-TuiLog -Message ("Exit-TuiKioskMode failed: {0}" -f ($_ | Out-String))
+        }
         Save-AppStateSnapshot
         Set-CursorVisibility -Visible $true
         Clear-Host

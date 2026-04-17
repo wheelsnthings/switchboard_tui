@@ -87,6 +87,7 @@ function Start-GreenTerminalWindowOnScreen {
     $launchAttempted = $false
 
     if ($null -ne $wtCommand) {
+        $existingProcessIds = @((Get-Process -Name 'WindowsTerminal' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id))
         $screenPosition = '{0},{1}' -f $Screen.Bounds.X, $Screen.Bounds.Y
         Start-Process -FilePath $wtCommand.Source -ArgumentList @(
             '-w'
@@ -103,7 +104,13 @@ function Start-GreenTerminalWindowOnScreen {
             $encodedStartupCommand
         ) | Out-Null
         $launchAttempted = $true
-        return $true
+
+        $terminalWindow = Wait-ForNewTerminalWindow -ExistingProcessIds $existingProcessIds
+        if ($null -eq $terminalWindow) {
+            return $launchAttempted
+        }
+
+        $windowHandle = [IntPtr]$terminalWindow.Handle
     }
     else {
         $process = Start-Process -FilePath 'powershell.exe' -ArgumentList @(

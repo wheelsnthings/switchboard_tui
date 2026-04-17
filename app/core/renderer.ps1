@@ -955,6 +955,24 @@ function Redraw-MenuViewport {
         return
     }
 
+    $bufferHeight = [Console]::BufferHeight
+    if ($bufferHeight -le 0) {
+        return
+    }
+
+    $renderRows = @(
+        [int]$menu.RenderState.FirstItemRow
+        [int]$menu.RenderState.NotificationRow
+        [int]$menu.RenderState.HelpRow1
+        [int]$menu.RenderState.HelpRow2
+        [int]$menu.RenderState.FooterRow
+    )
+    $maxRenderRow = ($renderRows | Measure-Object -Maximum).Maximum
+    if ($maxRenderRow -ge $bufferHeight) {
+        Show-Menu -MenuState $MenuState
+        return
+    }
+
     $firstItemRow = [int]$menu.RenderState.FirstItemRow
     $maxVisibleItems = [int]$menu.RenderState.MaxVisibleItems
     $windowWidth = [int]$menu.RenderState.LeftPaneWidth

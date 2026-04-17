@@ -125,6 +125,11 @@ function Initialize-AppState {
         CurrentProjectPath = $null
         CopiedItem = $null
         WindowHandle = [IntPtr]::Zero
+        KioskModeEnabled = $false
+        KioskApplied = $false
+        KioskOriginalTaskbarAutoHideKnown = $false
+        KioskOriginalTaskbarAutoHide = $false
+        KioskBlankScreenProcesses = @{}
         PersistedSectionStates = $persistedSectionStates
         MenuVisibility = $menuVisibility
         HeaderTopPadding = 1

@@ -18,6 +18,41 @@ function Get-GlobalSettingsPath {
     return Join-Path (Get-DataRoot) 'global-settings.json'
 }
 
+function Get-GlobalSettingsData {
+    $path = Get-GlobalSettingsPath
+    Ensure-FileExists -Path $path -DefaultContent "{}"
+    return (Read-JsonFileAsHashtable -Path $path -Fallback @{ kioskMode = $false })
+}
+
+function Save-GlobalSettingsData {
+    param(
+        [Parameter(Mandatory)]
+        [hashtable]$Settings
+    )
+
+    Write-JsonFile -Path (Get-GlobalSettingsPath) -InputObject $Settings
+}
+
+function Get-GlobalKioskModeEnabled {
+    $settings = Get-GlobalSettingsData
+    if (-not $settings.ContainsKey('kioskMode')) {
+        return $false
+    }
+
+    return [bool]$settings.kioskMode
+}
+
+function Set-GlobalKioskModeEnabled {
+    param(
+        [Parameter(Mandatory)]
+        [bool]$Enabled
+    )
+
+    $settings = Get-GlobalSettingsData
+    $settings.kioskMode = $Enabled
+    Save-GlobalSettingsData -Settings $settings
+}
+
 function Get-ProjectIndexPath {
     return Join-Path (Get-DataRoot) 'project-index.json'
 }

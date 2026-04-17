@@ -73,6 +73,7 @@ function Register-BuiltInActions {
     . (Join-Path $PSScriptRoot '..\actions\settings\open-project-settings.ps1')
     . (Join-Path $PSScriptRoot '..\actions\settings\refresh-dependency-details.ps1')
     . (Join-Path $PSScriptRoot '..\actions\settings\set-platformio-explicit-path.ps1')
+    . (Join-Path $PSScriptRoot '..\actions\settings\toggle-kiosk-mode.ps1')
     . (Join-Path $PSScriptRoot '..\actions\settings\toggle-main-menu-visibility.ps1')
     . (Join-Path $PSScriptRoot '..\actions\settings\toggle-project-type-visibility.ps1')
     . (Join-Path $PSScriptRoot '..\actions\files\open-native.ps1')
@@ -109,6 +110,7 @@ function Register-BuiltInActions {
     Register-Action -Id 'settings.open-project-settings' -Handler ${function:Invoke-SettingsOpenProject}
     Register-Action -Id 'settings.refresh-dependency-details' -Handler ${function:Invoke-SettingsRefreshDependencyDetails}
     Register-Action -Id 'settings.set-platformio-explicit-path' -Handler ${function:Invoke-SettingsSetPlatformIoExplicitPath}
+    Register-Action -Id 'settings.toggle-kiosk-mode' -Handler ${function:Invoke-SettingsToggleKioskMode}
     Register-Action -Id 'settings.toggle-main-menu-visibility' -Handler ${function:Invoke-SettingsToggleMainMenuVisibility}
     Register-Action -Id 'settings.toggle-project-type-visibility' -Handler ${function:Invoke-SettingsToggleProjectTypeVisibility}
     Register-Action -Id 'files.open-native' -Handler ${function:Invoke-FilesOpenNative}

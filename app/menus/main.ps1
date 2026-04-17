@@ -11,7 +11,7 @@ function New-MainMenu {
 
     $items += New-MenuItem -Label 'What Is A Switchboard?' -SubMenu (New-SwitchboardExplainerMenu) -Metadata @{ InfoText = 'Opens a short in-app article explaining what a telephone switchboard was and why this app uses that name.' }
 
-    $items += New-MenuItem -Label 'Global Settings' -SubMenu (Get-GlobalSettingsMenu) -Metadata @{ InfoText = 'Opens platform-wide settings, dependency checks, visibility settings, and per-module settings.' }
+    $items += New-MenuItem -Label 'Global Settings' -ActionId 'app.open-settings' -Metadata @{ InfoText = 'Opens platform-wide settings, dependency checks, visibility settings, and per-module settings.' }
 
     $items += New-MenuItem -Label 'Close Switchboard' -ActionId 'app.exit' -Metadata @{ InfoText = 'Closes the Switchboard TUI.' }
 
