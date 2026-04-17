@@ -34,7 +34,11 @@ function Invoke-GeneralCreateProject {
         Remove-Item -LiteralPath $orchestratorPath -Recurse -Force
     }
 
+    Initialize-GeneralWorkflowPaths -ProjectPath $projectPath
+
     $projectSettings = Get-GeneralProjectSettingsData -ProjectPath $projectPath
     $projectSettings.mode = 'basic'
     Save-GeneralProjectSettingsData -ProjectPath $projectPath -Settings $projectSettings
+
+    Update-GeneralProjectContextSummary -ProjectPath $projectPath -Activity 'Initialized general work project workflow structure'
 }

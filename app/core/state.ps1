@@ -70,6 +70,7 @@ function Save-AppStateSnapshot {
     $snapshot = @{
         SectionStates = $script:AppState.PersistedSectionStates
         MenuVisibility = $script:AppState.MenuVisibility
+        InfoPaneVisible = [bool]$script:AppState.InfoPaneVisible
     }
 
     $json = ConvertTo-Json -InputObject $snapshot -Depth 10
@@ -111,6 +112,10 @@ function Initialize-AppState {
             $menuVisibility[[string]$key] = [bool]$savedState.MenuVisibility[$key]
         }
     }
+    $infoPaneVisible = $false
+    if ($savedState.ContainsKey('InfoPaneVisible')) {
+        $infoPaneVisible = [bool]$savedState.InfoPaneVisible
+    }
 
     $script:AppState = @{
         Running = $true
@@ -137,6 +142,15 @@ function Initialize-AppState {
         BlinkDirection = 1
         BlinkIntervalMs = 90
         LastBlinkUpdate = Get-Date
+        BoardAnimationConnectionIntervalMs = 5000
+        BoardFlickerStepIntervalsMs = @(70, 110, 80, 140, 90)
+        BoardLastConnectionChange = Get-Date
+        BoardDisabledConnectionIndices = @()
+        BoardLastChangedConnectionIndex = -1
+        BoardFlickerConnectionIndex = -1
+        BoardFlickerTargetDisabled = $false
+        BoardFlickerStepIndex = -1
+        BoardNextFlickerAt = Get-Date
         HeaderStatusActiveValue = 'ACTIVE'
         HeaderStatusInactiveValue = 'DESELECTED'
         HeaderStatusWidth = 10
@@ -152,6 +166,7 @@ function Initialize-AppState {
         Notification = $null
         NotificationDurationMs = 5000
         NotificationDirty = $false
+        InfoPaneVisible = $infoPaneVisible
     }
 }
 

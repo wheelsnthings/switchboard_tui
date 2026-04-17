@@ -17,7 +17,7 @@ It is the active project in this workspace. Older platform iterations, examples,
 
 - [SYSTEM-OVERVIEW.md](./SYSTEM-OVERVIEW.md)
   - first-stop overview of what Switchboard is and how it is organized
-- [PRE-ESP32-PLAN.md](./PRE-ESP32-PLAN.md)
+- [PRE-ESP32-PLAN.md](./plans/PRE-ESP32-PLAN.md)
   - current hardening backlog and pre-ESP32 review notes
 
 ## Run

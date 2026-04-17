@@ -97,6 +97,12 @@ function Start-TuiPlatform {
                 }
 
                 switch ($key.Key) {
+                    'I' {
+                        $script:AppState.InfoPaneVisible = -not $script:AppState.InfoPaneVisible
+                        Save-AppStateSnapshot
+                        $needsFullRedraw = $true
+                        continue
+                    }
                     'Q' {
                         $script:AppState.Running = $false
                         continue
@@ -120,7 +126,7 @@ function Start-TuiPlatform {
                         $menuState.ScrollOffset = $menuState.Index - $menu.RenderState.MaxVisibleItems + 1
                         $needsRedraw = $true
                     }
-                    if ($needsRedraw) {
+                    if ($needsRedraw -or $script:AppState.InfoPaneVisible) {
                         Redraw-MenuViewport -MenuState $menuState
                     }
                     else {
@@ -143,7 +149,7 @@ function Start-TuiPlatform {
                         $menuState.ScrollOffset = $menuState.Index - $menu.RenderState.MaxVisibleItems + 1
                         $needsRedraw = $true
                     }
-                    if ($needsRedraw) {
+                    if ($needsRedraw -or $script:AppState.InfoPaneVisible) {
                         Redraw-MenuViewport -MenuState $menuState
                     }
                     else {
@@ -222,6 +228,13 @@ function Start-TuiPlatform {
                     $script:AppState.BlinkFrameIndex = $nextIndex
                     $script:AppState.LastBlinkUpdate = $now
                     Refresh-BlinkCursor -MenuState $menuState
+                }
+
+                if ($menu.RenderState) {
+                    $changedConnectionIndices = @(Update-AsciiBoardAnimationState)
+                    if ($changedConnectionIndices.Count -gt 0) {
+                        Render-AsciiBoardConnectionChanges -MenuState $menuState -ConnectionIndices $changedConnectionIndices
+                    }
                 }
 
                 Start-Sleep -Milliseconds 20

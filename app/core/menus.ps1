@@ -316,6 +316,11 @@ function Get-MainMenu {
     return (Add-DefaultMenuPath -Menu (New-MainMenu) -Path (Get-PlatformRoot))
 }
 
+function New-SwitchboardExplainerMenu {
+    . (Join-Path $PSScriptRoot '..\menus\switchboard-explainer.ps1')
+    return (Add-DefaultMenuPath -Menu (New-SwitchboardExplainerMenuDefinition) -Path (Get-PlatformRoot))
+}
+
 function Get-ProjectTypesMenu {
     . (Join-Path $PSScriptRoot '..\menus\project-types.ps1')
     return (Add-DefaultMenuPath -Menu (New-ProjectTypesMenu) -Path (Get-ProjectsRoot))
@@ -438,16 +443,23 @@ function New-ModuleMenu {
     $projects = Get-ModuleProjects -ModuleId $ModuleId
     $items = @(
         (New-SectionHeader -Label 'Module Actions')
-        (New-MenuItem -Label 'Create New Project' -ActionId 'project.create' -ActionContext @{ ModuleId = $ModuleId })
-        (New-MenuItem -Label 'Module Settings' -ActionId 'settings.open-module-settings' -ActionContext @{ ModuleId = $ModuleId })
-        (New-MenuItem -Label 'Open Projects Root' -ActionId 'project.reveal-in-explorer' -ActionContext @{ Path = $module.ProjectsRoot })
+        (New-MenuItem -Label 'Create New Project' -ActionId 'project.create' -ActionContext @{ ModuleId = $ModuleId } -Metadata @{ InfoText = ("Creates a new {0} project inside this module's managed projects folder using the module blueprint." -f $module.Name) })
+        (New-MenuItem -Label 'Module Settings' -ActionId 'settings.open-module-settings' -ActionContext @{ ModuleId = $ModuleId } -Metadata @{ InfoText = ("Opens module-wide settings for {0}. These settings affect new projects or shared tooling behavior for that project type." -f $module.Name) })
+        (New-MenuItem -Label 'Open Projects Root' -ActionId 'project.reveal-in-explorer' -ActionContext @{ Path = $module.ProjectsRoot } -Metadata @{ InfoText = ("Opens the managed projects root for {0} in Windows Explorer." -f $module.Name) })
     )
 
     $items += New-SeparatorItem
     $items += New-SectionHeader -Label 'Projects'
 
     foreach ($project in $projects) {
-        $items += New-MenuItem -Label $project.Name -SubMenu (New-ProjectMenu -ModuleId $ModuleId -ProjectPath $project.FullName)
+        $projectInfo = if ($project.Source -eq 'indexed') {
+            ("Opens the project menu for {0}. This project is indexed from an external or imported location." -f $project.Name)
+        }
+        else {
+            ("Opens the project menu for {0}." -f $project.Name)
+        }
+
+        $items += New-MenuItem -Label $project.Name -SubMenu (New-ProjectMenu -ModuleId $ModuleId -ProjectPath $project.FullName) -Metadata @{ InfoText = $projectInfo }
     }
 
     if ($projects.Count -eq 0) {
@@ -478,16 +490,23 @@ function New-ProjectMenu {
     $projectName = Split-Path -Path $ProjectPath -Leaf
     $items = @(
         (New-SectionHeader -Label 'Project Actions')
-        (New-MenuItem -Label 'Open Terminal' -ActionId 'project.open-terminal' -ActionContext @{ Path = $ProjectPath })
-        (New-MenuItem -Label 'Open In Explorer' -ActionId 'project.reveal-in-explorer' -ActionContext @{ Path = $ProjectPath })
-        (New-MenuItem -Label 'Browse Files' -ActionId 'project.browse' -ActionContext @{ Path = $ProjectPath })
+        (New-MenuItem -Label 'Open Terminal' -ActionId 'project.open-terminal' -ActionContext @{ Path = $ProjectPath } -Metadata @{ InfoText = 'Opens a terminal already rooted in this project folder.' })
+        (New-MenuItem -Label 'Open In Explorer' -ActionId 'project.reveal-in-explorer' -ActionContext @{ Path = $ProjectPath } -Metadata @{ InfoText = 'Opens this project in Windows Explorer.' })
+        (New-MenuItem -Label 'Browse Files' -ActionId 'project.browse' -ActionContext @{ Path = $ProjectPath } -Metadata @{ InfoText = 'Opens the built-in file browser for this project.' })
     )
 
     $items += New-SeparatorItem
     $items += New-SectionHeader -Label "$($module.Name) Workflows"
 
     foreach ($action in $module.ProjectActions) {
-        $items += New-MenuItem -Label $action.Label -ActionId $action.ActionId -ActionContext @{ ModuleId = $ModuleId; ProjectPath = $ProjectPath }
+        $actionInfo = switch ($action.ActionId) {
+            'python.run' { 'Runs the main Python workflow for this project using the module-defined command or pattern.' }
+            'python.test' { 'Runs the Python test workflow for this project.' }
+            'python.project-settings' { 'Opens project-level settings for this Python project.' }
+            default { ("Runs the {0} workflow for this project." -f $action.Label) }
+        }
+
+        $items += New-MenuItem -Label $action.Label -ActionId $action.ActionId -ActionContext @{ ModuleId = $ModuleId; ProjectPath = $ProjectPath } -Metadata @{ InfoText = $actionInfo }
     }
 
     return @{

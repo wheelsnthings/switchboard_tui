@@ -48,6 +48,7 @@ function Register-ModuleAction {
 
 function Register-BuiltInActions {
     . (Join-Path $PSScriptRoot '..\actions\app\exit.ps1')
+    . (Join-Path $PSScriptRoot '..\actions\app\open-switchboard-explainer.ps1')
     . (Join-Path $PSScriptRoot '..\actions\app\open-settings.ps1')
     . (Join-Path $PSScriptRoot '..\actions\browser\open-directories-menu.ps1')
     . (Join-Path $PSScriptRoot '..\actions\browser\open-directory-menu.ps1')
@@ -83,6 +84,7 @@ function Register-BuiltInActions {
     . (Join-Path $PSScriptRoot '..\actions\files\paste-item.ps1')
 
     Register-Action -Id 'app.exit' -Handler ${function:Invoke-AppExit}
+    Register-Action -Id 'app.open-switchboard-explainer' -Handler ${function:Invoke-AppOpenSwitchboardExplainer}
     Register-Action -Id 'app.open-settings' -Handler ${function:Invoke-AppOpenSettings}
     Register-Action -Id 'browser.open-directories-menu' -Handler ${function:Invoke-BrowserOpenDirectoriesMenu}
     Register-Action -Id 'browser.open-directory-menu' -Handler ${function:Invoke-BrowserOpenDirectoryMenu}
