@@ -16,3 +16,7 @@ data/platformio-core/
 
 # Nested repositories
 **/.git/
+
+# User projects
+projects/*
+!projects/.gitkeep

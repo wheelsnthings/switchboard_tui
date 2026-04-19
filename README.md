@@ -4,6 +4,12 @@ Switchboard is a Windows-first PowerShell TUI for organizing different kinds of 
 
 This public repo is a clean template copy of the platform. It includes the host app, built-in modules, blueprints, and assets, but it does not ship with personal projects or local machine state.
 
+## Backup Note
+
+Before pulling updates from this repo, back up your local projects to a separate location first.
+
+Switchboard now treats `projects/` as user data, but backing up your projects before updating the system is still the safest practice.
+
 ## What It Does
 
 - manages multiple project types from one menu-driven interface
