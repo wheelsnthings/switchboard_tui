@@ -1,0 +1,12 @@
+{
+    "tabletBaseUrl":  "http://10.11.99.1",
+    "exportFormat":  "pdf",
+    "timeoutSeconds":  30,
+    "archiveRemoved":  true,
+    "aiTool":  "codex",
+    "transcriptionPythonPath":  "",
+    "renderDpi":  180,
+    "ignoredFolderNames":  [
+                               "local"
+                           ]
+}

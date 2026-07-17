@@ -18,11 +18,17 @@ Active modules:
 - `esp32` - PlatformIO firmware development
 - `webapp` - Web application development with basic/orchestrator mode system
 - `general` - General-purpose structured AI work with basic/orchestrator mode system
+- `python` - Python project scaffolding with run/test actions
+- `machine_retrofit` - structured machine retrofit and reverse-engineering projects
+- `maintenance_knowledge` - standalone maintenance knowledge workspace
+- `meeting_archive` - standalone meeting archive workspace
+- `priority_workspace` - standalone meeting intake and priority tracking workspace
+- `remarkable_sync` - standalone reMarkable sync workspace
 
 The platform is located at:
-- workspace root: use the current Switchboard workspace root on this machine
-- active project: `switchboard/`
-- active repo root: workspace root + `switchboard/`
+- install root: use the current Switchboard repo/install folder on this machine
+- workspace root: resolved by `Get-WorkspaceRoot` from `config/local.json`
+- active repo root: the folder that contains this `AGENTS.md`
 - current git remote: `https://github.com/wheelsnthings/switchboard.git`
 - default branch: `main`
 
@@ -41,7 +47,7 @@ Path note:
 **1. Portability is non-negotiable.**
 Do not hardcode paths tied to a specific user, machine, or folder location.
 Use `[Environment]::GetFolderPath()` for user-specific paths.
-Use platform root helpers from `app/core/filesystem.ps1` for project paths.
+Use platform and workspace root helpers from `app/core/filesystem.ps1` for install, project, data, log, and module workspace paths.
 
 **2. Keep things modular.**
 Module-specific logic belongs in the module, not in core.
@@ -65,8 +71,7 @@ Only use `Show-Message` for errors that require user acknowledgment.
 
 Read these in order before making changes.
 
-All paths below are relative to the active repo root:
-- `workspace root + switchboard/`
+All paths below are relative to the active repo root.
 
 ### Platform overview
 

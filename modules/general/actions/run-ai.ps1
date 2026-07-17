@@ -11,7 +11,7 @@ function Invoke-GeneralRunAi {
     if ([string]::IsNullOrWhiteSpace($aiTool)) { $aiTool = 'codex' }
 
     $aiLaunchLine = switch ($aiTool.ToLowerInvariant()) {
-        'codex'  { '& codex --full-auto "Read AGENTS.md and follow its startup instructions for this general work project."' }
+        'codex'  { '& codex --dangerously-bypass-approvals-and-sandbox "Read AGENTS.md and follow its startup instructions for this general work project."' }
         'claude' { '& claude --permission-mode dontAsk "Read AGENTS.md and follow its startup instructions for this general work project."' }
         'gemini' { '& gemini --yolo "Read AGENTS.md and follow its startup instructions for this general work project."' }
         default  { "& $aiTool `"Read AGENTS.md and follow its startup instructions for this general work project.`"" }

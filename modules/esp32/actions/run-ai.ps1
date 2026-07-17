@@ -13,7 +13,7 @@ function Invoke-Esp32RunAi {
     }
 
     $aiLaunchLine = switch ($aiTool.ToLowerInvariant()) {
-        'codex'  { '& codex --full-auto "Read AGENTS.md and follow its startup instructions for this ESP32 firmware project."' }
+        'codex'  { '& codex --dangerously-bypass-approvals-and-sandbox "Read AGENTS.md and follow its startup instructions for this ESP32 firmware project."' }
         'claude' { '& claude --permission-mode dontAsk "Read AGENTS.md and follow its startup instructions for this ESP32 firmware project."' }
         'gemini' { '& gemini --yolo "Read AGENTS.md and follow its startup instructions for this ESP32 firmware project."' }
         default  { "& $aiTool `"Read AGENTS.md and follow its startup instructions for this ESP32 firmware project.`"" }

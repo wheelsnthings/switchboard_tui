@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meeting Archive</title>
+  <style>
+    :root { font-family: "Segoe UI", Arial, sans-serif; background: #f4f4f0; color: #202124; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid #d7d9d2; padding: 14px 20px; }
+    h1 { margin: 0 0 10px; font-size: 21px; letter-spacing: 0; }
+    .search { width: min(760px, 100%); min-height: 38px; border: 1px solid #b9bdb5; border-radius: 7px; padding: 7px 10px; font: inherit; }
+    main { max-width: 1040px; margin: 0 auto; padding: 16px 20px 28px; }
+    .status { color: #596057; font-size: 13px; margin-bottom: 12px; }
+    .list { display: grid; gap: 10px; }
+    .meeting { background: #fff; border: 1px solid #d7d9d2; border-left: 4px solid #477447; border-radius: 7px; padding: 12px 14px; }
+    .meeting-head { display: flex; gap: 12px; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+    .title-button { min-width: 0; border: 0; background: transparent; color: inherit; padding: 0; text-align: left; cursor: pointer; font: inherit; }
+    .title-button:hover .title { text-decoration: underline; }
+    .title { font-weight: 650; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .date { color: #626960; font-size: 13px; white-space: nowrap; }
+    .summary { white-space: pre-wrap; line-height: 1.42; color: #31352f; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+    .meta { color: #626960; font-size: 12px; margin-top: 8px; }
+    mark { background: #fff1a6; padding: 0 2px; }
+    .empty, .error { background: #fff; border: 1px solid #d7d9d2; border-radius: 7px; padding: 14px; color: #596057; }
+    .error { color: #8c1d18; background: #fff0ee; border-color: #efbbb6; }
+    .modal-backdrop { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 22px; background: rgba(24, 27, 24, .42); z-index: 10; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: min(820px, 100%); max-height: min(760px, calc(100vh - 44px)); overflow: auto; border-radius: 8px; border: 1px solid #cfd3cc; background: #fff; box-shadow: 0 18px 55px rgba(0,0,0,.22); }
+    .modal-header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 16px 18px 10px; border-bottom: 1px solid #e0e2dc; }
+    .modal-title { margin: 0; font-size: 19px; line-height: 1.25; letter-spacing: 0; }
+    .modal-close { min-width: 34px; padding: 5px 10px; border: 1px solid #b9bdb5; border-radius: 6px; background: #fff; cursor: pointer; }
+    .modal-body { padding: 14px 18px 18px; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin-bottom: 16px; }
+    .detail-label { color: #626960; font-size: 12px; margin-bottom: 2px; }
+    .detail-value { font-size: 14px; overflow-wrap: anywhere; }
+    .detail-section { margin-top: 14px; }
+    .detail-section h3 { margin: 0 0 6px; font-size: 14px; letter-spacing: 0; }
+    .detail-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.42; color: #31352f; }
+    .source-list { margin: 0; padding-left: 18px; overflow-wrap: anywhere; }
+    @media (max-width: 720px) { .meeting-head { align-items: flex-start; flex-direction: column; } .detail-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Meeting Archive</h1>
+    <input id="search" class="search" type="search" placeholder="Search meeting summaries, topics, transcripts...">
+  </header>
+  <main>
+    <div id="status" class="status">Loading meetings...</div>
+    <div id="list" class="list"></div>
+  </main>
+  <div class="modal-backdrop" id="detailModal" aria-hidden="true">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <button type="button" class="modal-close" id="modalClose">Close</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </section>
+  </div>
+  <script>
+    const search = document.querySelector("#search");
+    const status = document.querySelector("#status");
+    const list = document.querySelector("#list");
+    const detailModal = document.querySelector("#detailModal");
+    const modalTitle = document.querySelector("#modalTitle");
+    const modalBody = document.querySelector("#modalBody");
+    const modalClose = document.querySelector("#modalClose");
+    let meetings = [];
+
+    function text(value, fallback = "") { return value && String(value).trim() ? String(value).trim() : fallback; }
+    function escapeRegExp(value) { return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    function escapeHtml(value) {
+      return text(value).replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[char]));
+    }
+    function highlight(value, query) {
+      const clean = escapeHtml(text(value, "No summary available."));
+      if (!query) return clean;
+      return clean.replace(new RegExp(escapeRegExp(escapeHtml(query)), "ig"), (match) => `<mark>${match}</mark>`);
+    }
+    function matches(meeting, query) {
+      if (!query) return true;
+      const haystack = `${meeting.title || ""}\n${meeting.summary || ""}\n${meeting.fullSummary || ""}\n${meeting.searchText || ""}`.toLowerCase();
+      return haystack.includes(query.toLowerCase());
+    }
+    function detailPair(label, value) {
+      const wrap = document.createElement("div");
+      const labelNode = document.createElement("div");
+      labelNode.className = "detail-label";
+      labelNode.textContent = label;
+      const valueNode = document.createElement("div");
+      valueNode.className = "detail-value";
+      valueNode.textContent = text(value, "Not set");
+      wrap.append(labelNode, valueNode);
+      return wrap;
+    }
+    function detailSection(title, value) {
+      const section = document.createElement("section");
+      section.className = "detail-section";
+      const heading = document.createElement("h3");
+      heading.textContent = title;
+      const body = document.createElement("p");
+      body.className = "detail-text";
+      body.textContent = text(value, "No text available.");
+      section.append(heading, body);
+      return section;
+    }
+    function openDetails(meeting) {
+      modalTitle.textContent = text(meeting.title, meeting.id);
+      modalBody.innerHTML = "";
+      const grid = document.createElement("div");
+      grid.className = "detail-grid";
+      grid.append(
+        detailPair("Date", meeting.date),
+        detailPair("Folder", meeting.path),
+        detailPair("Transcript", meeting.hasTranscript ? "Available" : "Not found"),
+        detailPair("Summary", meeting.hasSummary ? "Available" : "Not found")
+      );
+      modalBody.appendChild(grid);
+      modalBody.appendChild(detailSection("Summary", meeting.fullSummary || meeting.summary));
+      if (meeting.sourceFiles && meeting.sourceFiles.length) {
+        const section = document.createElement("section");
+        section.className = "detail-section";
+        const heading = document.createElement("h3");
+        heading.textContent = "Source files";
+        const sourceList = document.createElement("ul");
+        sourceList.className = "source-list";
+        meeting.sourceFiles.forEach((source) => {
+          const node = document.createElement("li");
+          node.textContent = source;
+          sourceList.appendChild(node);
+        });
+        section.append(heading, sourceList);
+        modalBody.appendChild(section);
+      }
+      detailModal.classList.add("open");
+      detailModal.setAttribute("aria-hidden", "false");
+      modalClose.focus();
+    }
+    function closeDetails() {
+      detailModal.classList.remove("open");
+      detailModal.setAttribute("aria-hidden", "true");
+    }
+    function render() {
+      const query = search.value.trim();
+      const filtered = meetings.filter((meeting) => matches(meeting, query));
+      list.innerHTML = "";
+      status.textContent = `${filtered.length} of ${meetings.length} meeting(s) shown.`;
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No meetings match the search.";
+        list.appendChild(empty);
+        return;
+      }
+      filtered.forEach((meeting) => {
+        const card = document.createElement("article");
+        card.className = "meeting";
+        const title = text(meeting.title, meeting.id);
+        card.innerHTML = `
+          <div class="meeting-head">
+            <button type="button" class="title-button" title="Open meeting details"><div class="title">${escapeHtml(title)}</div></button>
+            <div class="date">${escapeHtml(text(meeting.date, "No date"))}</div>
+          </div>
+          <div class="summary">${highlight(meeting.summary, query)}</div>
+          <div class="meta">${meeting.hasTranscript ? "Transcript" : "No transcript"} | ${meeting.hasSummary ? "Summary" : "No summary"}</div>
+        `;
+        card.querySelector(".title-button").addEventListener("click", () => openDetails(meeting));
+        list.appendChild(card);
+      });
+    }
+    async function load() {
+      try {
+        const response = await fetch("/api/meetings", { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        meetings = await response.json();
+        if (!Array.isArray(meetings)) meetings = [];
+        render();
+      } catch (error) {
+        status.className = "status error";
+        status.textContent = `Could not load meetings: ${error.message}`;
+      }
+    }
+    search.addEventListener("input", render);
+    modalClose.addEventListener("click", closeDetails);
+    detailModal.addEventListener("click", (event) => { if (event.target === detailModal) closeDetails(); });
+    window.addEventListener("keydown", (event) => { if (event.key === "Escape" && detailModal.classList.contains("open")) closeDetails(); });
+    load();
+  </script>
+</body>
+</html>

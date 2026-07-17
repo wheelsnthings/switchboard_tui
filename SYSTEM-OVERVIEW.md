@@ -19,11 +19,14 @@ The current direction is:
 - one central Switchboard platform
 - multiple specialist project modules
 - one specialized blueprint per project type
+- an external workspace that survives install-folder updates
 
 Examples of intended project types:
 - ESP32 / firmware
 - web apps
 - Python programs
+- machine retrofit / reverse engineering work
+- standalone operational workspaces such as meeting archives, priority tracking, maintenance knowledge, and reMarkable sync
 - PowerShell TUI systems
 - CLI tools
 - file organization / automation systems
@@ -55,6 +58,7 @@ This keeps the system maintainable and prevents one giant universal template fro
 6. Keep the visual style consistent: green terminal UI, ASCII header, operational/control-panel feel.
 7. Make it easy to duplicate blueprints into real projects.
 8. Keep the architecture easy for another AI to understand and extend.
+9. Keep user data outside the install folder so future updates can replace the system without moving projects.
 
 ## Design Principles
 
@@ -89,7 +93,15 @@ Each project type should be able to define:
 
 This keeps `esp32` complexity from leaking into `webapp`, and so on.
 
-### 4. Filesystem browsing must be deferred
+### 4. User data lives in the workspace
+
+The install folder owns code, assets, blueprints, schemas, default settings, and template workspace files.
+
+The workspace owns live projects, runtime settings, logs, custom directories, module workspaces, generated indexes, caches, and user files.
+
+By default, a blank `config/local.json` workspace path resolves to a sibling `switchboard_workspace/` folder next to the install folder.
+
+### 5. Filesystem browsing must be deferred
 
 Drive and folder browser menus must not prebuild child folder submenus while rendering parent menus.
 
@@ -100,7 +112,7 @@ Correct behavior:
 
 This prevents freezes and unwanted early directory scans.
 
-### 5. Directory browsing must be one-level only
+### 6. Directory browsing must be one-level only
 
 The browser should never recursively scan a whole tree just to open a folder.
 
@@ -118,7 +130,8 @@ switchboard/
   launch.bat
   README.md
   SYSTEM-OVERVIEW.md
-  PRE-ESP32-PLAN.md
+  AGENTS.md
+  AI-HANDOFF.md
 
   assets/
     ascii/
@@ -164,19 +177,46 @@ switchboard/
   modules/
     esp32/
     webapp/
+    general/
     python/
+    machine_retrofit/
+    maintenance_knowledge/
+    meeting_archive/
+    priority_workspace/
+    remarkable_sync/
 
+  data/
+    module-settings/
+
+  config/
+    local.example.json
+    local.json       (created locally, ignored by git)
+```
+
+Default external workspace layout:
+
+```text
+switchboard_workspace/
   data/
     app-state.json
     global-settings.json
     project-index.json
     custom-directories.json
     module-settings/
+    webapp-launchers.json
 
   projects/
     esp32/
     webapp/
+    general/
     python/
+    machine_retrofit/
+
+  module-workspaces/
+    maintenance_knowledge/
+    meeting_archive/
+    priority_workspace/
+    remarkable_sync/
 
   logs/
     tui-error.log
@@ -223,13 +263,23 @@ Each module owns:
 - schema
 - blueprint
 
-### `projects/`
+Standalone workspace modules also include `workspace/` template files. These are copied into the live external workspace only when missing and should not overwrite user files.
 
-Actual project instances created from module blueprints.
+### External `projects/`
 
-### `data/`
+Actual project instances created from module blueprints live under the workspace, not under the install folder.
 
-Persistent local TUI data and settings.
+### External `data/`
+
+Persistent local TUI data and settings live under the workspace.
+
+Tracked defaults live in install-folder `data/module-settings/`.
+
+Menu visibility is stored in workspace `data/app-state.json`. Startup seeds missing visibility keys, so existing user choices survive updates while new main-menu or module entries appear by default until the user hides them.
+
+### External `module-workspaces/`
+
+Standalone module user data lives here. Template files are seeded from `modules/<module>/workspace/`.
 
 ### `assets/ascii/`
 

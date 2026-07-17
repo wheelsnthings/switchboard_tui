@@ -1,13 +1,114 @@
 function Get-ProjectsRoot {
-    return Join-Path (Get-PlatformRoot) 'projects'
+    return Join-Path (Get-WorkspaceRoot) 'projects'
 }
 
 function Get-ModulesRoot {
     return Join-Path (Get-PlatformRoot) 'modules'
 }
 
+function Get-ConfigRoot {
+    return Join-Path (Get-PlatformRoot) 'config'
+}
+
+function Get-LocalConfigPath {
+    return Join-Path (Get-ConfigRoot) 'local.json'
+}
+
+function Get-DefaultWorkspaceRoot {
+    return Join-Path (Split-Path -Parent (Get-PlatformRoot)) 'switchboard_workspace'
+}
+
+function Get-LocalConfigData {
+    $path = Get-LocalConfigPath
+    $fallback = @{
+        workspaceMode = 'external'
+        workspaceRoot = ''
+    }
+
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+        return @{} + $fallback
+    }
+
+    $raw = Get-Content -LiteralPath $path -Raw
+    if ([string]::IsNullOrWhiteSpace($raw)) {
+        return @{} + $fallback
+    }
+
+    try {
+        $parsed = $raw | ConvertFrom-Json
+    }
+    catch {
+        return @{} + $fallback
+    }
+
+    $converted = ConvertTo-HashtableRecursive -InputObject $parsed
+    if ($null -eq $converted -or -not ($converted -is [System.Collections.IDictionary])) {
+        return @{} + $fallback
+    }
+
+    $merged = @{} + $fallback
+    foreach ($key in $converted.Keys) {
+        $merged[$key] = $converted[$key]
+    }
+    return $merged
+}
+
+function Initialize-LocalConfigFile {
+    $defaultConfig = [ordered]@{
+        workspaceMode = 'external'
+        workspaceRoot = ''
+    }
+
+    Ensure-DirectoryExists -Path (Get-ConfigRoot)
+    Ensure-JsonFileFromTemplate -Path (Get-LocalConfigPath) -Fallback (ConvertTo-Json -InputObject $defaultConfig -Depth 5)
+}
+
+function Resolve-ConfiguredWorkspaceRoot {
+    param(
+        [AllowEmptyString()]
+        [string]$WorkspaceRoot
+    )
+
+    if ([string]::IsNullOrWhiteSpace($WorkspaceRoot)) {
+        return [System.IO.Path]::GetFullPath((Get-DefaultWorkspaceRoot))
+    }
+
+    $expandedPath = [Environment]::ExpandEnvironmentVariables($WorkspaceRoot.Trim())
+    if ([System.IO.Path]::IsPathRooted($expandedPath)) {
+        return [System.IO.Path]::GetFullPath($expandedPath)
+    }
+
+    return [System.IO.Path]::GetFullPath((Join-Path (Get-PlatformRoot) $expandedPath))
+}
+
+function Get-WorkspaceRoot {
+    $config = Get-LocalConfigData
+    return Resolve-ConfiguredWorkspaceRoot -WorkspaceRoot ([string]$config.workspaceRoot)
+}
+
 function Get-DataRoot {
+    return Join-Path (Get-WorkspaceRoot) 'data'
+}
+
+function Get-TemplateDataRoot {
     return Join-Path (Get-PlatformRoot) 'data'
+}
+
+function Get-LogsRoot {
+    return Join-Path (Get-WorkspaceRoot) 'logs'
+}
+
+function Get-ModuleWorkspacesRoot {
+    return Join-Path (Get-WorkspaceRoot) 'module-workspaces'
+}
+
+function Get-ModuleWorkspaceRoot {
+    param(
+        [Parameter(Mandatory)]
+        [string]$ModuleId
+    )
+
+    return Join-Path (Get-ModuleWorkspacesRoot) $ModuleId
 }
 
 function Get-AppStatePath {
@@ -213,6 +314,7 @@ function Convert-ToPortableProjectIndexEntry {
     )
 
     $fullPath = [System.IO.Path]::GetFullPath($Path)
+    $workspaceRoot = [System.IO.Path]::GetFullPath((Get-WorkspaceRoot))
     $platformRoot = [System.IO.Path]::GetFullPath((Get-PlatformRoot))
 
     $entry = [ordered]@{
@@ -222,7 +324,12 @@ function Convert-ToPortableProjectIndexEntry {
         pathMode = 'absolute'
     }
 
-    if (Test-PathWithinRoot -Path $fullPath -RootPath $platformRoot) {
+    if (Test-PathWithinRoot -Path $fullPath -RootPath $workspaceRoot) {
+        $relativePath = [System.IO.Path]::GetRelativePath($workspaceRoot, $fullPath)
+        $entry.path = $relativePath
+        $entry.pathMode = 'workspace-root-relative'
+    }
+    elseif (Test-PathWithinRoot -Path $fullPath -RootPath $platformRoot) {
         $relativePath = [System.IO.Path]::GetRelativePath($platformRoot, $fullPath)
         $entry.path = $relativePath
         $entry.pathMode = 'platform-root-relative'
@@ -247,8 +354,13 @@ function Resolve-ProjectIndexEntryPath {
         $pathMode = [string]$Entry.pathMode
     }
 
-    if ($pathMode -eq 'platform-root-relative') {
-        return [System.IO.Path]::GetFullPath((Join-Path (Get-PlatformRoot) $storedPath))
+    switch ($pathMode) {
+        'workspace-root-relative' {
+            return [System.IO.Path]::GetFullPath((Join-Path (Get-WorkspaceRoot) $storedPath))
+        }
+        'platform-root-relative' {
+            return [System.IO.Path]::GetFullPath((Join-Path (Get-PlatformRoot) $storedPath))
+        }
     }
 
     return [System.IO.Path]::GetFullPath($storedPath)
@@ -506,5 +618,33 @@ function Copy-DirectoryContents {
     $items = Get-ChildItem -LiteralPath $Source -Force
     foreach ($item in $items) {
         Copy-Item -LiteralPath $item.FullName -Destination $Destination -Recurse -Force
+    }
+}
+
+function Sync-DirectoryTemplateMissingItems {
+    param(
+        [Parameter(Mandatory)]
+        [string]$Source,
+
+        [Parameter(Mandatory)]
+        [string]$Destination
+    )
+
+    if (-not (Test-Path -LiteralPath $Source -PathType Container)) {
+        return
+    }
+
+    Ensure-DirectoryExists -Path $Destination
+
+    foreach ($item in (Get-ChildItem -LiteralPath $Source -Force)) {
+        $destinationPath = Join-Path $Destination $item.Name
+        if ($item.PSIsContainer) {
+            Sync-DirectoryTemplateMissingItems -Source $item.FullName -Destination $destinationPath
+            continue
+        }
+
+        if (-not (Test-Path -LiteralPath $destinationPath -PathType Leaf)) {
+            Copy-Item -LiteralPath $item.FullName -Destination $destinationPath -Force
+        }
     }
 }

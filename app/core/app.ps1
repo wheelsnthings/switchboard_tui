@@ -1,9 +1,13 @@
 function Initialize-PlatformFiles {
+    Initialize-LocalConfigFile
+    Ensure-DirectoryExists -Path (Get-WorkspaceRoot)
+    Ensure-DirectoryExists -Path (Get-ProjectsRoot)
+    Ensure-DirectoryExists -Path (Get-LogsRoot)
     Ensure-FileExists -Path (Get-AppStatePath) -DefaultContent "{}"
     Ensure-FileExists -Path (Get-GlobalSettingsPath) -DefaultContent "{}"
     Ensure-FileExists -Path (Join-Path (Get-DataRoot) 'project-index.json') -DefaultContent "[]"
-    Ensure-FileExists -Path (Join-Path (Get-PlatformRoot) 'logs\tui-error.log')
-    Ensure-FileExists -Path (Join-Path (Get-PlatformRoot) 'logs\tui-action.log')
+    Ensure-FileExists -Path (Join-Path (Get-LogsRoot) 'tui-error.log')
+    Ensure-FileExists -Path (Join-Path (Get-LogsRoot) 'tui-action.log')
     Ensure-DirectoryExists -Path (Get-ModuleSettingsRoot)
 }
 
@@ -15,6 +19,7 @@ function Start-TuiPlatform {
         $script:AppState.KioskModeEnabled = Get-GlobalKioskModeEnabled
         Register-BuiltInActions
         Register-Modules
+        Sync-MenuVisibilityDefaults
         Set-TuiWindowTitle -Title 'Switchboard'
         Set-TuiWindowPlacement
         Sync-TuiKioskMode

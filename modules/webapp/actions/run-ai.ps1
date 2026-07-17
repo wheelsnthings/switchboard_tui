@@ -11,7 +11,7 @@ function Invoke-WebAppRunAi {
     if ([string]::IsNullOrWhiteSpace($aiTool)) { $aiTool = 'codex' }
 
     $aiLaunchLine = switch ($aiTool.ToLowerInvariant()) {
-        'codex'  { '& codex --full-auto "Read AGENTS.md and follow its startup instructions."' }
+        'codex'  { '& codex --dangerously-bypass-approvals-and-sandbox "Read AGENTS.md and follow its startup instructions."' }
         'claude' { '& claude --permission-mode dontAsk "Read AGENTS.md and follow its startup instructions."' }
         'gemini' { '& gemini --yolo "Read AGENTS.md and follow its startup instructions."' }
         default  { "& $aiTool `"Read AGENTS.md and follow its startup instructions.`"" }

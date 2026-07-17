@@ -15,7 +15,11 @@ return @{
     ProjectSettingsSchema = (Join-Path $moduleRoot 'schema\project-settings.json')
     CreateProjectActionId = 'webapp.create-project'
     ModuleSettingsActionId = 'webapp.module-settings'
-    RootMenuFactory = $null
+    RootMenuFactory = {
+        param($module)
+        . (Join-Path $module.MenusRoot 'root.ps1')
+        New-WebAppRootMenu -Module $module
+    }
     ProjectMenuFactory = {
         param($module, $projectPath)
         . (Join-Path $module.MenusRoot 'project.ps1')

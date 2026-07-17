@@ -11,6 +11,10 @@ function New-ProjectTypesMenu {
                 'webapp' { 'Web application projects with server/dev/test workflows and optional orchestrator mode.' }
                 'general' { 'General work projects for document-heavy, research, extraction, and curated-knowledge workflows.' }
                 'python' { 'Python projects with run/test workflows and lightweight project settings.' }
+                'maintenance_knowledge' { 'Wrapped ai_cli maintenance workspace with governed knowledge, inbox/archive zones, and index/search actions.' }
+                'priority_workspace' { 'Local meeting intake and priority tracking workspace for recordings, whiteboard photos, AI extraction, and delegation exports.' }
+                'meeting_archive' { 'Local production meeting archive with transcription, AI summaries, and searchable meeting browser.' }
+                'remarkable_sync' { 'Local mirror for reMarkable tablet documents with pull sync, folder matching, and archived replaced exports.' }
                 default { ("Projects for the {0} module." -f $module.Name) }
             }
 

@@ -197,6 +197,39 @@ function Test-MenuVisibilityEnabled {
     return [bool]$settings[$Key]
 }
 
+function Add-MenuVisibilityDefault {
+    param(
+        [Parameter(Mandatory)]
+        [string]$Key,
+
+        [bool]$Enabled = $true
+    )
+
+    $settings = Get-MenuVisibilitySettings
+    if ($settings.ContainsKey($Key)) {
+        return $false
+    }
+
+    $settings[$Key] = $Enabled
+    return $true
+}
+
+function Sync-MenuVisibilityDefaults {
+    $changed = $false
+
+    $changed = (Add-MenuVisibilityDefault -Key 'main.directories' -Enabled $true) -or $changed
+    $changed = (Add-MenuVisibilityDefault -Key 'main.project-types' -Enabled $true) -or $changed
+
+    foreach ($module in (Get-RegisteredModules)) {
+        $key = "project-types.$($module.Id)"
+        $changed = (Add-MenuVisibilityDefault -Key $key -Enabled $true) -or $changed
+    }
+
+    if ($changed) {
+        Save-AppStateSnapshot
+    }
+}
+
 function Set-MenuVisibilityEnabled {
     param(
         [Parameter(Mandatory)]

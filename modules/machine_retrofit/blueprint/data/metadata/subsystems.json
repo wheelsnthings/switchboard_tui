@@ -1,0 +1,7 @@
+[
+  {
+    "id": "general",
+    "label": "General",
+    "notes": "Default subsystem bucket for notes or records that do not yet belong to a more specific machine area."
+  }
+]

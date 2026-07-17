@@ -1,0 +1,8 @@
+{
+    "aiTool":  "codex",
+    "boardPort":  8765,
+    "transcriptionModel":  "small",
+    "transcriptionDevice":  "cpu",
+    "transcriptionComputeType":  "int8",
+    "transcriptionPythonPath":  ""
+}

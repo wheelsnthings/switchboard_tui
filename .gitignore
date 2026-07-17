@@ -1,6 +1,8 @@
 logs/
 
 # Local runtime state
+config/local.json
+/workspace/
 data/app-state.json
 data/custom-directories.json
 data/global-settings.json
@@ -16,3 +18,24 @@ data/platformio-core/
 
 # Nested repositories
 **/.git/
+
+# User projects
+projects/*
+!projects/.gitkeep
+
+# Standalone workspace module user data
+modules/*/workspace/**/.sync/
+modules/*/workspace/**/archive/
+modules/*/workspace/**/logs/
+modules/*/workspace/**/mirror/
+modules/*/workspace/**/notes/
+modules/*/workspace/**/00_inbox/*
+!modules/*/workspace/**/00_inbox/.gitkeep
+modules/*/workspace/**/01_meetings/*
+!modules/*/workspace/**/01_meetings/.gitkeep
+modules/*/workspace/**/02_index/
+modules/*/workspace/**/02_priorities/
+modules/*/workspace/**/03_exports/delegation-app-ready.*
+modules/*/workspace/**/03_system/index/
+modules/*/workspace/**/04_inbox/
+modules/*/workspace/**/*.lnk

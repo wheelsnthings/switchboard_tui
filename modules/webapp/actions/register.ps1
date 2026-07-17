@@ -9,6 +9,7 @@ function Register-ModuleActionsForCurrentModule {
     . (Join-Path $Module.ActionsRoot 'dev.ps1')
     . (Join-Path $Module.ActionsRoot 'test.ps1')
     . (Join-Path $Module.ActionsRoot 'run-server.ps1')
+    . (Join-Path $Module.ActionsRoot 'launch.ps1')
     . (Join-Path $Module.ActionsRoot 'run-ai.ps1')
     . (Join-Path $Module.ActionsRoot 'project-settings.ps1')
     . (Join-Path $Module.ActionsRoot 'create-project.ps1')
@@ -19,6 +20,7 @@ function Register-ModuleActionsForCurrentModule {
     Register-ModuleAction -ModuleId $Module.Id -Id 'webapp.dev'                              -Handler ${function:Invoke-WebAppDev}
     Register-ModuleAction -ModuleId $Module.Id -Id 'webapp.test'                             -Handler ${function:Invoke-WebAppTest}
     Register-ModuleAction -ModuleId $Module.Id -Id 'webapp.run-server'                       -Handler ${function:Invoke-WebAppRunServer}
+    Register-ModuleAction -ModuleId $Module.Id -Id 'webapp.launch'                           -Handler ${function:Invoke-WebAppLaunch}
     Register-ModuleAction -ModuleId $Module.Id -Id 'webapp.project-settings'                 -Handler ${function:Invoke-WebAppProjectSettings}
     Register-ModuleAction -ModuleId $Module.Id -Id 'webapp.create-project'                   -Handler ${function:Invoke-WebAppCreateProject}
     Register-ModuleAction -ModuleId $Module.Id -Id 'webapp.module-settings'                  -Handler ${function:Invoke-WebAppModuleSettings}
