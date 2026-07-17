@@ -41,8 +41,13 @@ function Invoke-WebAppLaunch {
             [string]$PathMode = 'absolute'
         )
 
-        if ($PathMode -eq 'platform-root-relative') {
-            return [System.IO.Path]::GetFullPath((Join-Path (Get-PlatformRoot) $Path))
+        switch ($PathMode) {
+            'workspace-root-relative' {
+                return [System.IO.Path]::GetFullPath((Join-Path (Get-WorkspaceRoot) $Path))
+            }
+            'platform-root-relative' {
+                return [System.IO.Path]::GetFullPath((Join-Path (Get-PlatformRoot) $Path))
+            }
         }
 
         return [System.IO.Path]::GetFullPath($Path)

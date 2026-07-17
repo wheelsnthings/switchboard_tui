@@ -321,6 +321,11 @@ function New-SwitchboardExplainerMenu {
     return (Add-DefaultMenuPath -Menu (New-SwitchboardExplainerMenuDefinition) -Path (Get-PlatformRoot))
 }
 
+function New-VersionNotesMenu {
+    . (Join-Path $PSScriptRoot '..\menus\version-notes.ps1')
+    return (Add-DefaultMenuPath -Menu (New-VersionNotesMenuDefinition) -Path (Join-Path (Get-PlatformRoot) 'VERSION_NOTES.md'))
+}
+
 function Get-ProjectTypesMenu {
     . (Join-Path $PSScriptRoot '..\menus\project-types.ps1')
     return (Add-DefaultMenuPath -Menu (New-ProjectTypesMenu) -Path (Get-ProjectsRoot))

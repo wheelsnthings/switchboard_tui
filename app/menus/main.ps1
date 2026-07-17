@@ -15,6 +15,8 @@ function New-MainMenu {
 
     $items += New-MenuItem -Label 'Close Switchboard' -ActionId 'app.exit' -Metadata @{ InfoText = 'Closes the Switchboard TUI.' }
 
+    $items += New-MenuItem -Label 'Version 2.7' -SubMenu (New-VersionNotesMenu) -Metadata @{ InfoText = 'Opens the release notes for this Switchboard version.' }
+
     return @{
         Title = 'Main Menu'
         Items = $items
