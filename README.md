@@ -58,6 +58,28 @@ Switchboard now treats `projects/` as user data, but backing up your projects be
 launch.bat
 ```
 
+## Pin To Taskbar
+
+Windows does not reliably pin `.bat` files directly. The easiest taskbar-friendly setup is to make a small `.vbs` launcher, then pin a shortcut to `wscript.exe`.
+
+Create a file such as `Switchboard Launcher.vbs` on your desktop:
+
+```vbscript
+Set shell = CreateObject("WScript.Shell")
+shell.CurrentDirectory = "F:\switchboard_tui"
+shell.Run """F:\switchboard_tui\launch.bat""", 0, False
+```
+
+Change `F:\switchboard_tui` to the folder where this repo lives on your machine.
+
+Then create a Windows shortcut with:
+
+- Target: `C:\Windows\System32\wscript.exe`
+- Arguments: `"C:\Users\YOUR_USER\Desktop\Switchboard Launcher.vbs"`
+- Start in: `C:\Users\YOUR_USER\Desktop`
+
+Pin that shortcut to the taskbar.
+
 ## Repo Layout
 
 - `app/` - core TUI platform, renderer, navigation, actions, and menus
